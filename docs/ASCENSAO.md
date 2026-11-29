@@ -123,7 +123,9 @@ No mapa original, nove baús em torno de `1145–1167, 186–188, 7` tinham iden
 
 ### Dano por nível e desafios novos
 
-Monstros causam mais dano conforme o nível do personagem atingido: até o nível 100, 100% do dano; a partir daí, mais 5% a cada 100 níveis, até o limite de 200% no nível 2100. O cálculo é individual e precede a defesa da evolução. PvP e invocações de jogadores não recebem o aumento; danos ambientais sem atacante identificado não são ampliados. O valor final depende das defesas e resistências e deve ser observado em jogo.
+O nível máximo é 4.200. Personagens já acima desse nível conservam seu nível e sua experiência, mas não recebem mais experiência enquanto estiverem no limite ou acima dele.
+
+Dano de monstros, resistência enfrentada e experiência por abate crescem conforme o nível de cada jogador: 100% até o nível 100, aproximadamente 122% no nível 1000 e 200% no nível 4200. Os estágios de experiência e bônus existentes continuam sendo aplicados antes do ajuste. A resistência é calculada sobre os golpes de cada jogador: a vida e a barra reais do monstro continuam compartilhadas. Assim, numa dupla, o nível maior de um jogador não altera o dano recebido ou o progresso de dano do outro. PvP, invocações de jogadores e danos ambientais sem atacante identificado não recebem o ajuste. O combate solo nos níveis altos precisa ser acompanhado em jogo.
 
 Os baús dos desafios ficam no salão de hunts, ou use `!desafios` e `!desafios resgatar, 1`, `2` ou `3`. Cada personagem recebe cada conjunto uma vez; se não houver espaço ou capacidade, poderá tentar novamente. Participantes vivos da party na mesma área recebem o progresso.
 
@@ -133,4 +135,4 @@ Os baús dos desafios ficam no salão de hunts, ou use `!desafios` e `!desafios 
 | Caçada Abissal | Groove Perdido; lv 600 e Evo II | 25 Caçadores Abissais | Armadura Abissal (arm 32) e Escudo Abissal (def 56) |
 | Julgamento Celestial | Domínio da Fumaça; lv 1000 e Evo IV | 30 Arautos Celestiais | Armadura Celestial (arm 40) e Escudo Celestial (def 65) |
 
-Os conjuntos são novos e têm nomes e atributos próprios; nesta versão usam desenhos clássicos que já existem no cliente 8.60. As artes conceituais criadas para esses conjuntos ainda precisam ser convertidas e integradas ao cliente antes de aparecerem no jogo.
+Os conjuntos são novos e têm nomes e atributos próprios; nesta versão usam desenhos clássicos que já existem no cliente 8.60. As [artes conceituais desses conjuntos](artes/conjuntos-conceito.png) ainda precisam ser convertidas e integradas ao cliente antes de aparecerem no jogo.

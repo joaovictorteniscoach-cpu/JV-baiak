@@ -113,6 +113,11 @@ local function dividir(valor, m)
 	return sinal * math.max(1, math.floor(math.abs(valor) / m))
 end
 
+-- Uma curva continua por jogador: 1x no nivel 100 ate 2x no nivel 4200.
+function E.escalaNivel(player)
+    return 1 + math.min(4100, math.max(0, player:getLevel()-100))/4100
+end
+
 -- ataque: ligado no monstro
 local dano = CreatureEvent("JVEvolucaoDano")
 function dano.onHealthChange(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
@@ -120,12 +125,19 @@ function dano.onHealthChange(creature, attacker, primaryDamage, primaryType, sec
 		return primaryDamage, primaryType, secondaryDamage, secondaryType
 	end
 	local player = jogadorDe(attacker)
-	local m = player and E.ataque(player,origin) or 1
+	if not player then return primaryDamage, primaryType, secondaryDamage, secondaryType end
+	local m = E.ataque(player,origin)
 	if m==0 then return 0,primaryType,0,secondaryType end
-	if m > 1 then
-		return math.floor(primaryDamage * m), primaryType, math.floor(secondaryDamage * m), secondaryType
+	-- A resistencia e individual: a vida real e a barra do monstro continuam
+	-- compartilhadas; cada jogador enfrenta uma vida efetiva proporcional ao nivel.
+	local mestre=creature:getMaster()
+	local escala=(mestre and mestre:isPlayer()) and 1 or E.escalaNivel(player)
+	local function ataque(valor,tipo)
+		if valor==0 or tipo==COMBAT_HEALING then return valor end
+		local sinal=valor<0 and -1 or 1
+		return sinal*math.max(1,math.min(2147483647,math.floor(math.abs(valor)*m/escala+0.5)))
 	end
-	return primaryDamage, primaryType, secondaryDamage, secondaryType
+	return ataque(primaryDamage,primaryType), primaryType, ataque(secondaryDamage,secondaryType), secondaryType
 end
 dano:register()
 
@@ -140,7 +152,7 @@ function E.escalaMonstro(player, atacante)
         if mestre:isPlayer() then return 1 end
         atual=mestre
     end
-    return 1 + math.min(2000, math.max(0,player:getLevel()-100))*0.0005
+    return E.escalaNivel(player)
 end
 local function proteger(valor, tipo, multiplicador, escala)
     if tipo == COMBAT_HEALING then return valor end
