@@ -1,0 +1,85 @@
+diff --git a/src/iologindata.cpp b/src/iologindata.cpp
+index 8592f6e..c7ad7b6 100644
+--- a/src/iologindata.cpp
++++ b/src/iologindata.cpp
+@@ -279,7 +279,9 @@ bool IOLoginData::loadPlayer(Player* player, DBResult_ptr result)
+ 
+ 	player->experience = experience;
+ 
+-	if (currExpCount < nextExpCount) {
++	if (player->level >= 4200) {
++		player->levelPercent = 100;
++	} else if (currExpCount < nextExpCount) {
+ 		player->levelPercent = Player::getPercentLevel(player->experience - currExpCount, nextExpCount - currExpCount);
+ 	} else {
+ 		player->levelPercent = 0;
+diff --git a/src/player.cpp b/src/player.cpp
+index b2edcd5..bc3a98d 100644
+--- a/src/player.cpp
++++ b/src/player.cpp
+@@ -1610,6 +1610,13 @@ void Player::addManaSpent(uint64_t amount)
+ 
+ void Player::addExperience(Creature* source, uint64_t exp, bool sendText/* = false*/)
+ {
++	// O limite nao rebaixa personagens que ja estiverem acima dele.
++	constexpr uint32_t maxLevelJV = 4200;
++	if (level >= maxLevelJV) {
++		levelPercent = 100;
++		sendStats();
++		return;
++	}
+ 	uint64_t currLevelExp = Player::getExpForLevel(level);
+ 	uint64_t nextLevelExp = Player::getExpForLevel(level + 1);
+ 	uint64_t rawExp = exp;
+@@ -1625,6 +1632,18 @@ void Player::addExperience(Creature* source, uint64_t exp, bool sendText/* = fal
+ 		return;
+ 	}
+ 
++	// Mesmo fator usado para dano e vida efetiva: experiencia e individual,
++	// depois dos estagios e bonus existentes. O teto evita overflow em saltos.
++	const uint64_t limiteJV = Player::getExpForLevel(maxLevelJV);
++	if (experience >= limiteJV) { return; }
++	const uint64_t restanteJV = limiteJV - experience;
++	long double experienciaJV = static_cast<long double>(exp);
++	if (source && source->getMonster() && !source->getMaster()) {
++		const uint32_t progresso = level > 100 ? std::min<uint32_t>(4100, level - 100) : 0;
++		experienciaJV *= 1.0L + static_cast<long double>(progresso) / 4100.0L;
++	}
++	exp = experienciaJV >= restanteJV ? restanteJV : static_cast<uint64_t>(experienciaJV);
++	if (exp == 0) { return; }
+ 	experience += exp;
+ 
+ 	if (sendText) {
+@@ -1687,7 +1706,9 @@ void Player::addExperience(Creature* source, uint64_t exp, bool sendText/* = fal
+ 		sendTextMessage(MESSAGE_EVENT_ADVANCE, ss.str());
+ 	}
+ 
+-	if (nextLevelExp > currLevelExp) {
++	if (level >= maxLevelJV) {
++		levelPercent = 100;
++	} else if (nextLevelExp > currLevelExp) {
+ 		levelPercent = Player::getPercentLevel(experience - currLevelExp, nextLevelExp - currLevelExp);
+ 	} else {
+ 		levelPercent = 0;
+@@ -1764,7 +1785,9 @@ void Player::removeExperience(uint64_t exp, bool sendText/* = false*/)
+ 	}
+ 
+ 	uint64_t nextLevelExp = Player::getExpForLevel(level + 1);
+-	if (nextLevelExp > currLevelExp) {
++	if (level >= 4200) {
++		levelPercent = 100;
++	} else if (nextLevelExp > currLevelExp) {
+ 		levelPercent = Player::getPercentLevel(experience - currLevelExp, nextLevelExp - currLevelExp);
+ 	} else {
+ 		levelPercent = 0;
+@@ -2009,7 +2032,9 @@ void Player::death(Creature* lastHitCreature)
+ 
+ 			uint64_t currLevelExp = Player::getExpForLevel(level);
+ 			uint64_t nextLevelExp = Player::getExpForLevel(level + 1);
+-			if (nextLevelExp > currLevelExp) {
++			if (level >= 4200) {
++				levelPercent = 100;
++			} else if (nextLevelExp > currLevelExp) {
+ 				levelPercent = Player::getPercentLevel(experience - currLevelExp, nextLevelExp - currLevelExp);
+ 			} else {
+ 				levelPercent = 0;

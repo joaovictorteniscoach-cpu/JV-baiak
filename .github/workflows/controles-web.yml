@@ -56,6 +56,9 @@ jobs:
           LuaRuntime().execute(Path('testes/teste_quests_recompensas.lua').read_text())
           LuaRuntime().execute(Path('testes/teste_baus_antigos.lua').read_text())
           LuaRuntime().execute(Path('testes/teste_quest_medusa.lua').read_text())
+          LuaRuntime().execute(Path('testes/teste_dano_nivel.lua').read_text())
+          LuaRuntime().execute(Path('testes/teste_desafios.lua').read_text())
+          LuaRuntime().execute(Path('testes/teste_hunts_desafios.lua').read_text())
           LuaRuntime().execute(Path('testes/teste_caminho_otcv8.lua').read_text())
           LuaRuntime().execute(Path('testes/teste_toque_duplo.lua').read_text())
           LuaRuntime().execute(Path('testes/teste_venda_lista.lua').read_text())
@@ -74,6 +77,7 @@ jobs:
           python testes/teste_ascensao_arquivos.py "$RUNNER_TEMP/servidor-progressao"
           python testes/teste_arsenal_motor.py "$RUNNER_TEMP/servidor-progressao"
           python testes/teste_visual_armas.py "$RUNNER_TEMP/servidor-progressao"
+          python testes/teste_limite_experiencia.py "$RUNNER_TEMP/servidor-progressao"
           python testes/teste_empilhamento_loot.py "$RUNNER_TEMP/servidor-progressao"
           python - <<'PYTEST'
           from pathlib import Path

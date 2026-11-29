@@ -113,6 +113,11 @@ local function dividir(valor, m)
 	return sinal * math.max(1, math.floor(math.abs(valor) / m))
 end
 
+-- Uma curva continua por jogador: 1x no nivel 100 ate 2x no nivel 4200.
+function E.escalaNivel(player)
+    return 1 + math.min(4100, math.max(0, player:getLevel()-100))/4100
+end
+
 -- ataque: ligado no monstro
 local dano = CreatureEvent("JVEvolucaoDano")
 function dano.onHealthChange(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
@@ -120,14 +125,40 @@ function dano.onHealthChange(creature, attacker, primaryDamage, primaryType, sec
 		return primaryDamage, primaryType, secondaryDamage, secondaryType
 	end
 	local player = jogadorDe(attacker)
-	local m = player and E.ataque(player,origin) or 1
+	if not player then return primaryDamage, primaryType, secondaryDamage, secondaryType end
+	local m = E.ataque(player,origin)
 	if m==0 then return 0,primaryType,0,secondaryType end
-	if m > 1 then
-		return math.floor(primaryDamage * m), primaryType, math.floor(secondaryDamage * m), secondaryType
+	-- A resistencia e individual: a vida real e a barra do monstro continuam
+	-- compartilhadas; cada jogador enfrenta uma vida efetiva proporcional ao nivel.
+	local mestre=creature:getMaster()
+	local escala=(mestre and mestre:isPlayer()) and 1 or E.escalaNivel(player)
+	local function ataque(valor,tipo)
+		if valor==0 or tipo==COMBAT_HEALING then return valor end
+		local sinal=valor<0 and -1 or 1
+		return sinal*math.max(1,math.min(2147483647,math.floor(math.abs(valor)*m/escala+0.5)))
 	end
-	return primaryDamage, primaryType, secondaryDamage, secondaryType
+	return ataque(primaryDamage,primaryType), primaryType, ataque(secondaryDamage,secondaryType), secondaryType
 end
 dano:register()
+
+-- O dano de cada monstro e calculado para o alvo atingido, nao para a party.
+-- Invocacoes de jogadores, dano ambiental e PvP nao recebem este ajuste.
+function E.escalaMonstro(player, atacante)
+    if not atacante or not atacante:isMonster() then return 1 end
+    local atual = atacante
+    for _=1,16 do
+        local mestre=atual:getMaster()
+        if not mestre then break end
+        if mestre:isPlayer() then return 1 end
+        atual=mestre
+    end
+    return E.escalaNivel(player)
+end
+local function proteger(valor, tipo, multiplicador, escala)
+    if tipo == COMBAT_HEALING then return valor end
+    local sinal=valor<0 and -1 or 1
+    return dividir(sinal*math.min(2147483647,math.floor(math.abs(valor)*escala+0.5)), multiplicador)
+end
 
 -- defesa: ligada no jogador
 local defesa = CreatureEvent("JVEvolucaoDefesa")
@@ -138,7 +169,8 @@ function defesa.onHealthChange(creature, attacker, primaryDamage, primaryType, s
 	local m = E.multiplicador(creature)
 	local dono=jogadorDe(attacker)
 	if dono and JV_ARSENAL and not JV_ARSENAL.equipamentoValido(dono) then return 0,primaryType,0,secondaryType end
-	return dividir(primaryDamage, m), primaryType, dividir(secondaryDamage, m), secondaryType
+	local escala = E.escalaMonstro(creature, attacker)
+	return proteger(primaryDamage, primaryType, m, escala), primaryType, proteger(secondaryDamage, secondaryType, m, escala), secondaryType
 end
 defesa:register()
 
@@ -152,7 +184,8 @@ function defesaMana.onManaChange(creature, attacker, primaryDamage, primaryType,
 		return 0,primaryType,0,secondaryType
 	end
 	local m = E.multiplicador(creature)
-	return dividir(primaryDamage, m), primaryType, dividir(secondaryDamage, m), secondaryType
+	local escala = E.escalaMonstro(creature, attacker)
+	return proteger(primaryDamage, primaryType, m, escala), primaryType, proteger(secondaryDamage, secondaryType, m, escala), secondaryType
 end
 defesaMana:register()
 

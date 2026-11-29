@@ -87,8 +87,10 @@ for classe=1,4 do for sexo=0,1 do
 end end
 local p=player(3);p.dados[P.storage]=4;p.dados[P.storageAbates]=99999
 assert(E.maestria(p)==10 and E.ataque(p)==12)
-local monstro={isMonster=function()return true end}
+local monstro={isMonster=function()return true end,getMaster=function()end}
+p.nivel=100
 assert(eventos.JVEvolucaoDano.onHealthChange(monstro,p,1000,1,0,2,0)==12000)
+p.nivel=1000
 assert(eventos.JVEvolucaoDano.onHealthChange(monstro,p,1000,COMBAT_HEALING,0,2,0)==1000)
 assert(eventos.JVEvolucaoDano.onHealthChange(player(),p,1000,1,0,2,0)==1000,'bonus PvE vazou ao PvP')
 assert(eventos.JVEvolucaoDefesa.onHealthChange(p,nil,1000,1,0,2,0)==100)
