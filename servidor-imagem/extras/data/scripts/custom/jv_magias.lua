@@ -27,7 +27,12 @@ local STORAGE_CURA = 79010 -- cura automatica (magias de cura); 79004-79006 sao 
 local STORAGE_POCAO = 79011 -- pocoes automaticas
 local OPCODE = 79
 local INTERVALO = 500
-local CURA_ABAIXO = 0.70
+local LIMITE_CURA, LIMITE_VIDA, LIMITE_MANA = 79012, 79013, 79014
+local PADRAO_CURA, PADRAO_VIDA, PADRAO_MANA = 70, 50, 30
+local function percentual(player, storage, padrao)
+ local n = player:getStorageValue(storage)
+ return type(n) == 'number' and n >= 1 and n <= 100 and n or padrao
+end
 local MSG = MESSAGE_STATUS_CONSOLE_BLUE
 
 -- prioridade = ordem (a primeira que o personagem puder usar e escolhida)
@@ -54,6 +59,7 @@ local function enviarEstado(player)
 	if player:isUsingOtClient() then
 		player:sendExtendedOpcode(OPCODE, (curaLigada(player) and "1" or "0") .. "," .. (ligado(player) and "1" or "0")
 			.. "," .. (pocaoLigada(player) and "1" or "0"))
+        player:sendExtendedOpcode(OPCODE, string.format('limites,%d,%d,%d', percentual(player,LIMITE_CURA,PADRAO_CURA), percentual(player,LIMITE_VIDA,PADRAO_VIDA), percentual(player,LIMITE_MANA,PADRAO_MANA)))
 	end
 end
 M.enviarEstado = enviarEstado
@@ -78,7 +84,7 @@ local POCOES_MANA = {
 	{id = 7589, mana = {115, 185}, classes = {[2] = true, [3] = true, [4] = true}, level = 50},
 	{id = 7620, mana = {75, 125}},
 }
-local POCAO_ABAIXO, MANA_ABAIXO, ESPERA_POCAO = 0.50, 0.30, 1000
+local ESPERA_POCAO = 1000
 
 local function podeBeber(player, p)
 	if p.level and player:getLevel() < p.level then return false end
@@ -154,7 +160,7 @@ local function lancar(player, words, tipo)
 	local agora = os.mtime and os.mtime() or os.time() * 1000
 	local info = infoMagia(words)
 	if not info then return false end
-	if player:castSpell(words) then
+	if Player.castSpell and player:castSpell(words) then
 		-- mostra as palavras da magia em cima do personagem, como quando o jogador fala
 		local tipo_fala = configManager.getBoolean(configKeys.EMOTE_SPELLS) and TALKTYPE_MONSTER_SAY or TALKTYPE_SAY
 		pcall(function() player:say(words, tipo_fala) end)
@@ -162,9 +168,9 @@ local function lancar(player, words, tipo)
 		M.proximo[cid][tipo] = agora + info.espera
 		return true
 	end
-	-- nao saiu (sem arma, sem alvo valido, exausto...): deixa essa de lado por 30 s
+	-- Falhas temporarias (como exaustao) nao devem bloquear a magia por 30 segundos.
 	M.bloqueada[cid] = M.bloqueada[cid] or {}
-	M.bloqueada[cid][words] = agora + 30000
+	M.bloqueada[cid][words] = agora + 2000
 	return false
 end
 
@@ -207,10 +213,10 @@ local function cuidar(player)
 	local agora = os.mtime and os.mtime() or os.time() * 1000
 	if pocaoLigada(player) and podeAgora(player, "", "pocao") then
 		local bebeu = false
-		if player:getHealth() < player:getMaxHealth() * POCAO_ABAIXO then
+		if player:getHealth() < player:getMaxHealth() * percentual(player,LIMITE_VIDA,PADRAO_VIDA)/100 then
 			bebeu = beber(player, POCOES_VIDA)
 		end
-		if not bebeu and player:getMana() < player:getMaxMana() * MANA_ABAIXO then
+		if not bebeu and player:getMana() < player:getMaxMana() * percentual(player,LIMITE_MANA,PADRAO_MANA)/100 then
 			bebeu = beber(player, POCOES_MANA)
 		end
 		if bebeu then
@@ -219,13 +225,12 @@ local function cuidar(player)
 			mana = player:getMana()
 		end
 	end
-	if curaLigada(player) and player:getHealth() < player:getMaxHealth() * CURA_ABAIXO and podeAgora(player, "", "cura") then
+	if curaLigada(player) and player:getHealth() < player:getMaxHealth() * percentual(player,LIMITE_CURA,PADRAO_CURA)/100 and podeAgora(player, "", "cura") then
 		for i = 1, #CURAS do
 			local w = CURAS[i]
 			local s = minhas[w]
 			if s and mana >= (s.mana or 0) and podeAgora(player, w, "cura") then
-				if lancar(player, w, "cura") then mana = player:getMana() end
-				break
+				if lancar(player, w, "cura") then mana = player:getMana(); break end
 			end
 		end
 	end
@@ -261,7 +266,6 @@ end
 
 local evento = GlobalEvent("JVMagiasAutomaticas")
 function evento.onThink(interval)
-	if not Player.castSpell then return true end
 	local players = Game.getPlayers()
 	for i = 1, #players do
 		local p = players[i]
@@ -316,15 +320,26 @@ for _, palavra in ipairs({"!automagia", "!autocast"}) do
 end
 
 local function avisarCura(player)
-	player:sendTextMessage(MSG, "[Cura automatica] magia de cura (vida abaixo de 70%): " ..
-		(curaLigada(player) and "LIGADA" or "DESLIGADA") .. " | pocoes (vida abaixo de 50%, mana abaixo de 30%): " ..
-		(pocaoLigada(player) and "LIGADAS" or "DESLIGADAS") .. ". Use !autocura on / off e !autopocao on / off")
+ player:sendTextMessage(MSG, string.format('[Cura automatica] magia de cura (vida abaixo de %d%%): %s | pocoes (vida abaixo de %d%%, mana abaixo de %d%%): %s. Use !autocura magia,70; !autopocao vida,50 ou !autopocao mana,30.',
+  percentual(player,LIMITE_CURA,PADRAO_CURA),curaLigada(player) and 'LIGADA' or 'DESLIGADA', percentual(player,LIMITE_VIDA,PADRAO_VIDA), percentual(player,LIMITE_MANA,PADRAO_MANA),pocaoLigada(player) and 'LIGADAS' or 'DESLIGADAS'))
+end
+local function configurar(player, tipo, valor)
+ local storages={magia=LIMITE_CURA,vida=LIMITE_VIDA,mana=LIMITE_MANA}
+ local n=tonumber(valor)
+ if not storages[tipo] or not n or n~=math.floor(n) or n<1 or n>100 then
+  player:sendTextMessage(MSG,'Escolha um percentual inteiro de 1 a 100. Ex.: !autopocao vida,75 ou !autopocao mana,60.')
+  return false
+ end
+ player:setStorageValue(storages[tipo],n)
+ return true
 end
 
 for _, palavra in ipairs({"!autocura", "!autoheal"}) do
 	local t = TalkAction(palavra)
 	function t.onSay(player, words, param)
 		param = (param or ""):lower():gsub("%s+", "")
+        local tipo,valor=param:match('^(magia),(%d+)$')
+        if tipo then configurar(player,tipo,valor) end
 		if param == "on" or param == "off" then
 			player:setStorageValue(STORAGE_CURA, param == "on" and 1 or 0)
 			player:setStorageValue(STORAGE_POCAO, param == "on" and 1 or 0)
@@ -341,6 +356,8 @@ for _, palavra in ipairs({"!autopocao", "!autopotion"}) do
 	local t = TalkAction(palavra)
 	function t.onSay(player, words, param)
 		param = (param or ""):lower():gsub("%s+", "")
+        local tipo,valor=param:match('^(%a+),(%d+)$')
+        if tipo then configurar(player,tipo,valor) end
 		if param == "on" or param == "off" then
 			player:setStorageValue(STORAGE_POCAO, param == "on" and 1 or 0)
 		end
@@ -356,6 +373,8 @@ end
 local pedido = CreatureEvent("JVMagiasPedido")
 function pedido.onExtendedOpcode(player, opcode, buffer)
 	if opcode ~= OPCODE then return true end
+    local tipo,valor=(buffer or ''):match('^limite:(%a+):(%d+)$')
+    if tipo then configurar(player,tipo,valor);enviarEstado(player);return true end
 	if buffer == "cura" then
 		player:setStorageValue(STORAGE_CURA, curaLigada(player) and 0 or 1)
 		avisarCura(player)

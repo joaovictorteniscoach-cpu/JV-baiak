@@ -48,10 +48,50 @@ function R.pintar()
         acender(R.botoes.templo, true)
         acender(R.botoes.comandos, true)
     end
+    if R.janelaLimites and not R.janelaLimites:isDestroyed() then
+        for tipo,b in pairs(R.textosLimites or {}) do
+            local valor=R.limites and R.limites[tipo]
+            b:setText((({magia='Magia cura',vida='Pocao vida',mana='Pocao mana'})[tipo])..': '..(valor and (valor..'%') or '...'))
+        end
+    end
     if R.janela and not R.janela:isDestroyed() then
         linha(R.linhaCura, 'Magia de cura', R.cura)
         linha(R.linhaPocao, 'Pocao automatica', R.pocao)
     end
+end
+
+-- Os limites sao confirmados pelo servidor e pertencem ao personagem.
+function R.ajustarLimite(tipo,delta)
+    local valor=R.limites and R.limites[tipo]
+    if not valor or R.limitePendente then mandar('');aviso('Aguardando os limites do servidor.');return end
+    local novo=math.max(1,math.min(100,valor+delta))
+    if novo==valor then return end
+    R.limitePendente=true
+    mandar('limite:'..tipo..':'..novo)
+    local sessao=R.sessao
+    scheduleEvent(function() if R.sessao==sessao and R.limitePendente then R.limitePendente=false;mandar('') end end,2500)
+end
+function R.configurarLimites()
+    if not g_game.isOnline() or not (JVLayout and JVLayout.novaJanela) then return end
+    local w=R.janelaLimites
+    if not w or w:isDestroyed() then
+        w=JVLayout.novaJanela('jvJanelaLimites','Limites de cura',190,90,'limites')
+        R.janelaLimites=w;R.textosLimites={}
+        for i,tipo in ipairs({'magia','vida','mana'}) do
+            local texto=g_ui.createWidget('Label',w)
+            texto:addAnchor(AnchorTop,'parent',AnchorTop);texto:addAnchor(AnchorLeft,'parent',AnchorLeft)
+            texto:setMarginTop((i-1)*30+5);texto:setSize({width=130,height=22});R.textosLimites[tipo]=texto
+            for n,delta in ipairs({-5,5}) do
+                local b=g_ui.createWidget('Button',w)
+                b:addAnchor(AnchorTop,'parent',AnchorTop);b:addAnchor(AnchorLeft,'parent',AnchorLeft)
+                b:setMarginTop((i-1)*30);b:setMarginLeft(130+(n-1)*30);b:setSize({width=28,height=26})
+                b:setText(delta<0 and '-' or '+')
+                b.onClick=function() R.ajustarLimite(tipo,delta) end
+            end
+        end
+        JVLayout.terminarJanela(w)
+    end
+    w:show();w:raise();R.pintar();mandar('')
 end
 
 -- ------------------------------------------------------------- janela Comandos
@@ -59,6 +99,7 @@ local COMANDOS = {
     {'Voltar ao templo', function() falar('!templo') end},
     {'Magia de cura', function() mandar('cura') end, 'cura'},
     {'Pocao automatica', function() mandar('pocao') end, 'pocao'},
+    {'Ajustar cura e mana', function() R.configurarLimites() end},
     {'Comprar AOL (10k)', function() falar('!aol') end},
     {'Comprar bless', function() falar('!bless') end},
     {'Vender loot mochila', function() falar('!venderloot tudo mochila') end},
@@ -205,7 +246,16 @@ function R.iniciar()
     if not ProtocolGame or not ProtocolGame.registerExtendedOpcode then return end
     R.ligado = true
     pcall(ProtocolGame.registerExtendedOpcode, OPCODE, function(protocol, opcode, buffer)
-        local cura, ataque, pocao = tostring(buffer or ''):match('^([01]),([01]),([01])$')
+        local texto=tostring(buffer or '')
+        local curaPct,vidaPct,manaPct=texto:match('^limites,(%d+),(%d+),(%d+)$')
+        if curaPct then
+            curaPct,vidaPct,manaPct=tonumber(curaPct),tonumber(vidaPct),tonumber(manaPct)
+            if curaPct>=1 and curaPct<=100 and vidaPct>=1 and vidaPct<=100 and manaPct>=1 and manaPct<=100 then
+                R.limites={magia=curaPct,vida=vidaPct,mana=manaPct};R.limitePendente=false;R.pintar()
+            end
+            return
+        end
+        local cura, ataque, pocao = texto:match('^([01]),([01]),([01])$')
         if not cura then return end
         R.cura, R.pocao, R.pendente = cura == '1', pocao == '1', false
         g_logger.info('JV_CURA ' .. tostring(buffer))
@@ -217,6 +267,7 @@ function R.iniciar()
         onGameStart = function()
             R.sessao = (R.sessao or 0) + 1
             R.cura, R.pocao, R.pendente = nil, nil, false
+            R.limites, R.limitePendente = nil, false
             R.pintar()
             if mobile then scheduleEvent(function() pcall(criarBotoes) end, 1500) end
             scheduleEvent(function() mandar('') end, 5000)
@@ -224,8 +275,11 @@ function R.iniciar()
         onGameEnd = function()
             R.sessao = (R.sessao or 0) + 1
             R.cura, R.pocao, R.pendente = nil, nil, false
+            R.limites, R.limitePendente = nil, false
             R.pintar()
             if R.janela and not R.janela:isDestroyed() then pcall(function() R.janela:destroy() end) end
+            if R.janelaLimites and not R.janelaLimites:isDestroyed() then pcall(function() R.janelaLimites:destroy() end) end
+            R.janelaLimites,R.textosLimites=nil,nil
             R.janela, R.aberta, R.linhaCura, R.linhaPocao = nil, false, nil, nil
         end
     })
