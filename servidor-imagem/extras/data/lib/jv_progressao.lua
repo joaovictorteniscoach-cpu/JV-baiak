@@ -14,7 +14,7 @@ return {
     },
     -- Um rank a cada 50 abates nas hunts novas; no maximo +20% de dano PvE.
     abatesPorMaestria = 50, maxMaestria = 10, bonusMaestria = 0.02,
-    reforco = {1.10, 1.20, 1.35, 1.50},
+    reforco = {1.10, 1.20, 1.35, 1.50, 1.70, 1.90},
     itens = {
         2400, 2390, 2421, 8925, -- espadas, club e axe
         8851, 8854, 8922, 2183, -- distancia, wand e rod

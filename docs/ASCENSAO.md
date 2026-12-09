@@ -125,7 +125,7 @@ No mapa original, nove baús em torno de `1145–1167, 186–188, 7` tinham iden
 
 O nível máximo é 4.200. Personagens já acima desse nível conservam seu nível e sua experiência, mas não recebem mais experiência enquanto estiverem no limite ou acima dele.
 
-Dano de monstros, resistência enfrentada e experiência por abate crescem conforme o nível de cada jogador: 100% até o nível 100, aproximadamente 122% no nível 1000 e 200% no nível 4200. Os estágios de experiência e bônus existentes continuam sendo aplicados antes do ajuste. A resistência é calculada sobre os golpes de cada jogador: a vida e a barra reais do monstro continuam compartilhadas. Assim, numa dupla, o nível maior de um jogador não altera o dano recebido ou o progresso de dano do outro. PvP, invocações de jogadores e danos ambientais sem atacante identificado não recebem o ajuste. O combate solo nos níveis altos precisa ser acompanhado em jogo.
+Resistência enfrentada e experiência por abate crescem conforme o nível de cada jogador: 100% até o nível 100, aproximadamente 122% no nível 1000 e 200% no nível 4200. Os estágios de experiência e bônus existentes continuam sendo aplicados antes do ajuste. A resistência é calculada sobre os golpes de cada jogador: a vida e a barra reais do monstro continuam compartilhadas. Assim, numa dupla, o nível maior de um jogador não altera o dano recebido ou o progresso de dano do outro. O dano direto de monstros recebe ainda multiplicador 1,2 após a escala de nível; PvP, invocações de jogadores e danos ambientais sem atacante identificado não recebem o ajuste. O combate solo nos níveis altos precisa ser acompanhado em jogo.
 
 Os baús dos desafios ficam no salão de hunts, ou use `!desafios` e `!desafios resgatar, 1`, `2` ou `3`. Cada personagem recebe cada conjunto uma vez; se não houver espaço ou capacidade, poderá tentar novamente. Participantes vivos da party na mesma área recebem o progresso.
 
@@ -136,3 +136,9 @@ Os baús dos desafios ficam no salão de hunts, ou use `!desafios` e `!desafios 
 | Julgamento Celestial | Domínio da Fumaça; lv 1000 e Evo IV | 30 Arautos Celestiais | Armadura Celestial (arm 40) e Escudo Celestial (def 65) |
 
 Os conjuntos são novos e têm nomes e atributos próprios; nesta versão usam desenhos clássicos que já existem no cliente 8.60. As [artes conceituais desses conjuntos](artes/conjuntos-conceito.png) ainda precisam ser convertidas e integradas ao cliente antes de aparecerem no jogo.
+
+## Hunts avançadas e baús
+
+Na sala de hunts há dois portais adicionais: Fortaleza Astral (level 1600, Evolução IV) e Abismo Eterno (level 2600, Evolução IV). Cada sala possui 20 posições de monstros, portal de retorno e áreas isoladas que não alteram o mapa original. A primeira abriga Vigias e Devastadores Astrais; a segunda, Sentinelas e Tiranos do Vazio. Cada área pode conceder armas do patamar V ou VI e fragmentos do respectivo patamar.
+
+Dois baús adicionais no salão concedem conjuntos de armadura e escudo da classe: Conquista Astral exige 30 Devastadores Astrais e a Prova do Vazio, 40 Tiranos do Vazio. `!desafios` mostra o progresso e `!desafios resgatar, 4` ou `!desafios resgatar, 5` permite resgatar depois dos requisitos. Clicar no baú sem completar agora informa o número de abates, level e evolução exigidos. As peças são protegidas da venda automática; o comando explícito de vender raros continua disponível. O teste automatizado não substitui a conferência dos demais baús no mapa real.

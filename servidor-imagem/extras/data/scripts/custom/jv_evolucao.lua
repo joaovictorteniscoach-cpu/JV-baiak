@@ -152,7 +152,7 @@ function E.escalaMonstro(player, atacante)
         if mestre:isPlayer() then return 1 end
         atual=mestre
     end
-    return E.escalaNivel(player)
+    return 1.2 * E.escalaNivel(player)
 end
 local function proteger(valor, tipo, multiplicador, escala)
     if tipo == COMBAT_HEALING then return valor end
