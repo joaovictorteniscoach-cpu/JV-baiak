@@ -1,7 +1,7 @@
 -- JV Baiak: MESTRE DAS CLASSES (templo de Thunder City)
--- Evolucao em 4 niveis, com level, outfit e velocidades; valores em jv_progressao.lua.
+-- Evolucao em 8 niveis, com level, outfit e velocidades; valores em jv_progressao.lua.
 -- Cada nivel aumenta o ataque contra monstros e divide o dano que voce recebe:
---   nivel 1 = 2x | nivel 2 = 4x | nivel 3 = 7x | nivel 4 = 10x
+--   nivel 1 = 2x | nivel 2 = 4x | nivel 3 = 7x | nivel 4 = 10x | niveis 5 a 8 = 12x a 18x
 -- O efeito no combate fica em data/scripts/custom/jv_evolucao.lua (mesma storage).
 local keywordHandler = KeywordHandler:new()
 local npcHandler = NpcHandler:new(keywordHandler)
@@ -14,7 +14,7 @@ function onThink()                          npcHandler:onThink()                
 
 local P = dofile('data/lib/jv_progressao.lua')
 local STORAGE, MULT = P.storage, P.multiplicadores
-local NOMES = {"Evolucao I", "Evolucao II", "Evolucao III", "Evolucao IV"}
+local NOMES = {"Evolucao I", "Evolucao II", "Evolucao III", "Evolucao IV", "Evolucao V", "Evolucao VI", "Evolucao VII", "Evolucao VIII"}
 local topico = {}
 
 local function nivel(player)
@@ -101,7 +101,7 @@ local function creatureSayCallback(cid, type, msg)
 	return true
 end
 
-npcHandler:setMessage(MESSAGE_GREET, "Ola |PLAYERNAME|! Eu evoluo sua classe em 4 niveis: com level, outfit, velocidade e hits mais fortes (ate 10x); quem ja comprou mantem sua evolucao. Diga {evoluir}, {niveis} ou {arsenal} para conhecer suas novas armas.")
+npcHandler:setMessage(MESSAGE_GREET, "Ola |PLAYERNAME|! Eu evoluo sua classe em 8 niveis: com level, outfit, velocidade e hits mais fortes (ate 18x); quem ja comprou mantem sua evolucao. Diga {evoluir}, {niveis} ou {arsenal} para conhecer suas novas armas.")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Ate mais!")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Ate mais!")
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)

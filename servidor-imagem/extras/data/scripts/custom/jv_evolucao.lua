@@ -1,7 +1,7 @@
 -- ============================================================================
 -- JV Baiak - EVOLUCAO DE CLASSE (efeito no combate)
 --  Comprada no Mestre das Classes; levels, precos, outfits e velocidades em jv_progressao.lua.
---    nivel 1 = 2x | nivel 2 = 4x | nivel 3 = 7x | nivel 4 = 10x
+--    nivel 1 = 2x | nivel 2 = 4x | nivel 3 = 7x | nivel 4 = 10x | niveis 5 a 8 = 12x a 18x
 --  * Ataque: o dano que voce (ou sua invocacao) causa em MONSTROS e multiplicado.
 --    Contra jogadores o ataque continua normal.
 --  * Defesa: todo dano que voce recebe (monstro ou jogador, vida e mana) e dividido.
@@ -15,7 +15,7 @@ local E = JV_EVOLUCAO
 local P = dofile('data/lib/jv_progressao.lua')
 local STORAGE, MULT = P.storage, P.multiplicadores
 E.aplicados = {}
-local NOMES = {"Evolucao I", "Evolucao II", "Evolucao III", "Evolucao IV"}
+local NOMES = {"Evolucao I", "Evolucao II", "Evolucao III", "Evolucao IV", "Evolucao V", "Evolucao VI", "Evolucao VII", "Evolucao VIII"}
 
 function E.nivel(player)
 	return math.max(0, math.min(#MULT, player:getStorageValue(STORAGE)))

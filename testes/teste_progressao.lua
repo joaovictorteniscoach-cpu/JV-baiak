@@ -77,13 +77,13 @@ dofile('data/scripts/custom/jv_evolucao.lua')
 local E=JV_EVOLUCAO
 for classe=1,4 do for sexo=0,1 do
  local p=player(classe,sexo)
- for n=1,4 do
+ for n=1,8 do
   p.dados[P.storage]=n;E.aplicar(p)
   assert(p.ataqueMs==P.intervalo[n]);assert(p.aparencia.lookType==P.classes[classe].outfits[sexo+1]);assert(p.aparencia.lookAddons==P.addons[n])
   assert(p.condicoes[P.storage].params[CONDITION_PARAM_SPEED]==P.movimento[n])
   E.aplicar(p);assert(p.aplicacoes==n,'bonus acumulou sem trocar de evolucao')
  end
- eventos.JVEvolucaoSair.onLogout(p);E.aplicar(p);assert(p.aplicacoes==5,'nao reaplicou ao reconectar')
+ eventos.JVEvolucaoSair.onLogout(p);E.aplicar(p);assert(p.aplicacoes==9,'nao reaplicou ao reconectar')
 end end
 local p=player(3);p.dados[P.storage]=4;p.dados[P.storageAbates]=99999
 assert(E.maestria(p)==10 and E.ataque(p)==12)
@@ -303,5 +303,11 @@ callback(1,1,'evoluir');callback(1,1,'sim');assert(p.money==0 and p.banco==0 and
 p.nivel=399;p.banco=300000
 callback(1,1,'evoluir');callback(1,1,'sim');assert(p.banco==300000 and p.dados[P.storage]==1)
 p.dados[P.storage]=4;p.nivel=8;E.aplicar(p);assert(E.nivel(p)==4,'perdeu evolucao comprada antes')
+p.nivel=4200;p.banco=100000000
+for n=5,8 do
+ local antes=p.banco;callback(1,1,'evoluir');callback(1,1,'sim')
+ assert(p.dados[P.storage]==n and p.banco==antes-P.precos[n], 'falhou compra da evolucao '..n)
+end
+local antes=p.banco;callback(1,1,'evoluir');callback(1,1,'sim');assert(p.dados[P.storage]==8 and p.banco==antes)
 print('OK: compra, level, pagamento misto, limite e evolucoes antigas preservadas')
 JV_TEST_PROGRESSAO={P=P,player=player,item=item,eventos=eventos,globais=globais,comandos=comandos}

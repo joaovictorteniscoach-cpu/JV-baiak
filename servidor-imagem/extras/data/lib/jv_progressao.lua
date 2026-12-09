@@ -1,16 +1,16 @@
 -- Configuracao compartilhada: NPC, combate, hunts e testes usam os mesmos valores.
 return {
     storage = 79500, storageAbates = 79600,
-    multiplicadores = {2, 4, 7, 10},
-    levels = {200, 400, 600, 800}, precos = {100000, 300000, 700000, 1500000},
+    multiplicadores = {2, 4, 7, 10, 12, 14, 16, 18},
+    levels = {200, 400, 600, 800, 1200, 2000, 3000, 4000}, precos = {100000, 300000, 700000, 1500000, 3000000, 6000000, 12000000, 24000000},
     -- Intervalo dos ataques basicos em ms; as magias conservam seus cooldowns.
-    intervalo = {320, 285, 250, 220}, movimento = {20, 40, 60, 80},
-    addons = {0, 1, 2, 3}, cores = {76, 86, 94, 79},
+    intervalo = {320, 285, 250, 220, 215, 210, 205, 200}, movimento = {20, 40, 60, 80, 100, 120, 140, 160},
+    addons = {0, 1, 2, 3, 3, 3, 3, 3}, cores = {76, 86, 94, 79, 95, 114, 115, 116},
     classes = {
-        [1] = {outfits = {139, 131}, nomes = {'Cavaleiro Desperto', 'Guardiao de Ferro', 'Cavaleiro Abissal', 'Tita da Guerra'}},
-        [2] = {outfits = {137, 129}, nomes = {'Atirador Desperto', 'Sentinela Real', 'Rastreador Astral', 'Executor Divino'}},
-        [3] = {outfits = {138, 130}, nomes = {'Canalizador', 'Piromante', 'Arcanista', 'Arquimago'}},
-        [4] = {outfits = {148, 144}, nomes = {'Naturalista', 'Guardiao das Raizes', 'Xama Ancestral', 'Avatar da Natureza'}},
+        [1] = {outfits = {139, 131}, nomes = {'Cavaleiro Desperto', 'Guardiao de Ferro', 'Cavaleiro Abissal', 'Tita da Guerra', 'Cavaleiro Astral', 'Cavaleiro Eterno', 'Cavaleiro Soberano', 'Cavaleiro do Infinito'}},
+        [2] = {outfits = {137, 129}, nomes = {'Atirador Desperto', 'Sentinela Real', 'Rastreador Astral', 'Executor Divino', 'Atirador Astral', 'Atirador Eterno', 'Atirador Soberano', 'Atirador do Infinito'}},
+        [3] = {outfits = {138, 130}, nomes = {'Canalizador', 'Piromante', 'Arcanista', 'Arquimago', 'Mago Astral', 'Mago Eterno', 'Mago Soberano', 'Mago do Infinito'}},
+        [4] = {outfits = {148, 144}, nomes = {'Naturalista', 'Guardiao das Raizes', 'Xama Ancestral', 'Avatar da Natureza', 'Druida Astral', 'Druida Eterno', 'Druida Soberano', 'Druida do Infinito'}},
     },
     -- Um rank a cada 50 abates nas hunts novas; no maximo +20% de dano PvE.
     abatesPorMaestria = 50, maxMaestria = 10, bonusMaestria = 0.02,
