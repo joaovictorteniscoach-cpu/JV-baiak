@@ -1,4 +1,4 @@
--- Venda real: todos os itens, moedas e sacolas, alem da modalidade por lista.
+-- Venda limitada a lista, incluindo comandos antigos, e nunca equipamentos vestidos.
 dofile('testes/teste_progressao.lua')
 local T=JV_TEST_PROGRESSAO;local p=T.player(1);local cmd=T.comandos['!venderloot']
 local function objeto(id,opts)
@@ -25,32 +25,38 @@ local function liberar()p.dados[79005]=0 end
 p.getTown=function()return{getId=function()return 1 end}end
 local depot;p.getDepotChest=function(_,id,criar)assert(id==1 and not criar);return depot end
 JV_PRECOS={[2183]=3000,[2400]=10000};JV_HUNT.precosCompra={[7620]=50,[1988]=20}
-local comum=objeto(2183);local raro=objeto(2183,{attrs={jvLootRaro=1}});local pessoal=objeto(2400)
-local pocoes=objeto(7620,{stack=true,count=4});local sempreco=objeto(9999,{stack=true,count=2});local moeda=objeto(2148,{stack=true,count=100,worth=100})
-local bolsa=saco({pessoal,pocoes,sempreco,moeda});local mochila=saco({comum,raro,bolsa});p.inventario[10]=mochila
+-- Mesmo os aliases historicos com a palavra tudo devem proteger lista vazia.
+local vazio=objeto(2183);p.inventario[10]=saco({vazio});p.dados[79100]=-1
 cmd.onSay(p,'!venderloot','tudo mochila')
-assert(comum.removido and raro.removido and pessoal.removido and pocoes.removido and sempreco.removido and moeda.removido and bolsa.removido)
-assert(not mochila.removido,'vendeu mochila principal')
-assert(p.banco==3000+3000+10000+200+200000+100+20,'precos, moedas ou quantidade incorretos: '..p.banco)
+assert(not vazio.removido and p.msg:find('Lista vazia'),'alias tudo ignorou lista vazia')
+local normal=objeto(2183);local raro=objeto(2183,{attrs={jvAscensaoTier=8}});local fora=objeto(2400)
+local pocao=objeto(7620,{stack=true,count=4});local moeda=objeto(2148,{stack=true,count=100,worth=100})
+local bolsa=saco({raro,fora,pocao,moeda});local mochila=saco({normal,bolsa});p.inventario[10]=mochila
+local vestido=objeto(2183,{attrs={jvAscensaoTier=8}});p.inventario[5]=vestido
+p.dados[79100]=2183;local antes=p.banco
+cmd.onSay(p,'!venderloot','tudo mochila')
+assert(normal.removido and raro.removido and not fora.removido and not pocao.removido and not moeda.removido)
+assert(not bolsa.removido and not mochila.removido and not vestido.removido and p.banco==antes+6000,'vendeu fora da lista ou equipamento vestido')
 liberar()
-local falha=objeto(2183,{fail=true});local escondido=saco({falha});depot=saco({escondido},{pickup=false})
-local antes=p.banco;cmd.onSay(p,'!venderloot','tudo depot')
-assert(not falha.removido and not escondido.removido and p.banco==antes,'removeu bolsa com item nao vendido')
-liberar();falha.fail=false;cmd.onSay(p,'!venderloot','tudo depot')
-assert(falha.removido and escondido.removido and not depot.removido and p.banco==antes+3020,'depot ou bolsa incorretos')
+-- Outros itens listados sao vendidos com seus precos e moedas transferidas.
+p.dados[79101]=7620;p.dados[79102]=2148;antes=p.banco
+cmd.onSay(p,'!venderloot','mochila')
+assert(pocao.removido and moeda.removido and not fora.removido and p.banco==antes+300,'preco de compra ou moedas')
 liberar()
-local r=objeto(2183,{attrs={jvAscensaoTier=8}});local c=objeto(2183);p.inventario[10]=saco({r,c});p.dados[79100]=2183
-antes=p.banco;cmd.onSay(p,'!venderloot','mochila')
-assert(c.removido and not r.removido and p.banco==antes+3000,'lista nao preservou raro')
-liberar();cmd.onSay(p,'!venderloot','mochila raros');assert(r.removido,'raro escolhido nao vendido')
+local falha=objeto(2183,{fail=true});local interior=saco({falha,fora});depot=saco({interior},{pickup=false})
+p.dados[79103]=1988;antes=p.banco;cmd.onSay(p,'!venderloot','tudo depot')
+assert(not falha.removido and not interior.removido and not fora.removido and p.banco==antes,'removeu bolsa com itens restantes')
+liberar();falha.fail=false;cmd.onSay(p,'!venderloot','depot')
+assert(falha.removido and not interior.removido and not fora.removido and p.banco==antes+3000,'depot nao respeitou conteudo fora da lista')
+liberar();p.dados[79104]=2400;antes=p.banco;cmd.onSay(p,'!venderloot','depot')
+assert(fora.removido and interior.removido and not depot.removido and p.banco==antes+10020,'bolsa listada nao foi vendida vazia')
 liberar()
--- Preco de mercado registrado e consultado uma vez por ID.
 local consultas=0;db={storeQuery=function(q)consultas=consultas+1;assert(q:find('`state`=3'));return 10 end}
 result={getNumber=function(_,campo)assert(campo=='price');return 777 end,free=function()end}
-local m1,m2=objeto(9001),objeto(9001);p.inventario[10]=saco({m1,m2});antes=p.banco
+local m1,m2=objeto(9001),objeto(9001);p.inventario[10]=saco({m1,m2});p.dados[79105]=9001;antes=p.banco
 cmd.onSay(p,'!venderloot','tudo mochila')
-assert(m1.removido and m2.removido and p.banco==antes+1554 and consultas==1,'preco historico de mercado')
+assert(m1.removido and m2.removido and p.banco==antes+1554 and consultas==1,'mercado')
 liberar();db=nil;result=nil
-local protegido=objeto(2400);p.inventario[10]=saco({protegido});p.bank=9007199254740991;p.banco=9007199254740991
-cmd.onSay(p,'!venderloot','tudo mochila');assert(not protegido.removido,'removeu item acima do limite seguro do banco')
-print('OK: venda total, preco de compra, fallback, moedas, raros, bolsas, falhas e limite do banco')
+local limite=objeto(2400);p.inventario[10]=saco({limite});p.banco=9007199254740991
+cmd.onSay(p,'!venderloot','tudo mochila');assert(not limite.removido,'removeu item acima do limite do banco')
+print('OK: apenas lista, aliases antigos, equipados, bolsas, raros e precos')

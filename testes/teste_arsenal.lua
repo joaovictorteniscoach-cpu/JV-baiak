@@ -119,8 +119,8 @@ p=T.player(4);p.dados[C.evoStorage]=4;p.dados[79100]=2183;p.inventario[10]=mochi
 local raro=A.criar('bastao',4);local superior=A.criar('bastao',6);local normal=T.item(2183)
 p.inventario[10].itens={raro,superior,normal}
 T.comandos['!venderloot'].onSay(p,'!venderloot','')
-assert(not raro.removido and not superior.removido and normal.removido,'venda em lote vendeu nova arma')
-print('OK: novas armas protegidas da venda em lote; loot normal preservado')
+assert(raro.removido and superior.removido and normal.removido,'venda nao incluiu armas do tipo selecionado')
+print('OK: armas raras selecionadas podem ser vendidas')
 
 -- Demon e Juggernaut deixam as armas no corpo antes da coleta automatica.
 local sorte=math.random;local quantidade=0;local ultimo

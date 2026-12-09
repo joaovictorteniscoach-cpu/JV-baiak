@@ -77,7 +77,7 @@ Ataque, defesa e armadura são atributos reais da instância; itens normais do m
 
 Wands/rods e distância recebem poder proporcional nas suas fórmulas de dano, usando o melhor bônus equipado, sem somar duas armas. No Knight, o aumento já entra pelos atributos da arma, sem duplicar esse bônus.
 
-O item nasce no corpo, preserva o dono do loot e é reconhecido como raro pelo autoloot. A regra de ignorar continua tendo precedência. A venda geral inclui itens raros, pessoais e aprimorados; a venda por lista continua permitindo escolher itens. Veja as condições em [Arsenal de Ascensão](ARSENAL.md).
+O item nasce no corpo, preserva o dono do loot e é reconhecido como raro pelo autoloot. A regra de ignorar continua tendo precedência. A venda inclui apenas tipos escolhidos na lista; itens equipados ficam protegidos. Veja as condições em [Arsenal de Ascensão](ARSENAL.md).
 
 ## Instalação e testes
 
@@ -141,7 +141,7 @@ Os conjuntos são novos e têm nomes e atributos próprios; nesta versão usam d
 
 Na sala de hunts há dois portais adicionais: Fortaleza Astral (level 1600, Evolução IV) e Abismo Eterno (level 2600, Evolução IV). Cada sala possui 20 posições de monstros, portal de retorno e áreas isoladas que não alteram o mapa original. A primeira abriga Vigias e Devastadores Astrais; a segunda, Sentinelas e Tiranos do Vazio. Cada área pode conceder armas do patamar V ou VI e fragmentos do respectivo patamar.
 
-Dois baús adicionais no salão concedem conjuntos de armadura e escudo da classe: Conquista Astral exige 30 Devastadores Astrais e a Prova do Vazio, 40 Tiranos do Vazio. `!desafios` mostra o progresso e `!desafios resgatar, 4` ou `!desafios resgatar, 5` permite resgatar depois dos requisitos. Clicar no baú sem completar agora informa o número de abates, level e evolução exigidos. As peças entram na venda total; na venda por lista, raros exigem a opção explícita. O teste automatizado não substitui a conferência dos demais baús no mapa real.
+Dois baús adicionais no salão concedem conjuntos de armadura e escudo da classe: Conquista Astral exige 30 Devastadores Astrais e a Prova do Vazio, 40 Tiranos do Vazio. `!desafios` mostra o progresso e `!desafios resgatar, 4` ou `!desafios resgatar, 5` permite resgatar depois dos requisitos. Clicar no baú sem completar agora informa o número de abates, level e evolução exigidos. As peças só entram na venda se seu tipo estiver na lista e não estiver equipado. O teste automatizado não substitui a conferência dos demais baús no mapa real.
 
 ## Aprimoramento e retorno de vida
 

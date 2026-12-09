@@ -282,8 +282,8 @@ local mochila={isContainer=function()return true end,getSize=function()return 2 
 p.inventario[10]=mochila;p.banco=0;p.dados[79100]=2183
 dofile('data/scripts/custom/jv_hunt.lua')
 comandos['!venderloot'].onSay(p,'!venderloot','')
-assert(not raro.removido and normal.removido and p.banco==3000,'venda em lote destruiu equipamento reforcado')
-print('OK: venda em lote preserva raros reforcados e vende loot normal')
+assert(raro.removido and normal.removido and p.banco==6000,'venda nao incluiu item raro listado')
+print('OK: venda por lista inclui raros selecionados')
 
 -- Compra: verificar level e dinheiro antes de cobrar; preservar evolucoes antigas.
 local callback
