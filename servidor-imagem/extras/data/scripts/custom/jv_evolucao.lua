@@ -52,7 +52,22 @@ function E.ataque(player,origin)
         end
         fator = fator * poder
     end
-    return E.multiplicador(player) * fator
+    -- Magias ofensivas usam a melhoria da melhor arma; dano basico de wand
+    -- comum tambem precisa dela. Armas de arsenal ja usam ataque real no motor.
+    local melhoria=0
+    for _,slot in ipairs({CONST_SLOT_LEFT,CONST_SLOT_RIGHT}) do
+        local item=player:getSlotItem(slot)
+        if item then
+            local n=math.max(0,math.min(8,tonumber(item:getCustomAttribute('jvPlus')) or 0))
+            local arma=ItemType(item:getId()):getWeaponType()
+            local ehArma=arma==WEAPON_SWORD or arma==WEAPON_AXE or arma==WEAPON_CLUB or arma==WEAPON_DISTANCE or arma==WEAPON_WAND
+            local especial=JV_ARSENAL and JV_ARSENAL.identificar(item)
+            if ehArma and (origin==ORIGIN_SPELL or (origin==ORIGIN_WAND and arma==WEAPON_WAND and not especial)) then
+                melhoria=math.max(melhoria,n)
+            end
+        end
+    end
+    return E.multiplicador(player) * fator * (1+0.05*melhoria)
 end
 
 function E.aplicar(player)

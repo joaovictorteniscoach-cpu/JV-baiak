@@ -77,7 +77,7 @@ Ataque, defesa e armadura são atributos reais da instância; itens normais do m
 
 Wands/rods e distância recebem poder proporcional nas suas fórmulas de dano, usando o melhor bônus equipado, sem somar duas armas. No Knight, o aumento já entra pelos atributos da arma, sem duplicar esse bônus.
 
-O item nasce no corpo, preserva o dono do loot e é reconhecido como raro pelo autoloot. A regra de ignorar continua tendo precedência. A venda geral considera apenas loot identificado desse personagem; a venda por lista permite escolher itens. O patamar IV e raros de chefes reconhecidos permanecem protegidos até uma venda explícita. Veja as condições em [Arsenal de Ascensão](ARSENAL.md).
+O item nasce no corpo, preserva o dono do loot e é reconhecido como raro pelo autoloot. A regra de ignorar continua tendo precedência. A venda geral inclui itens raros, pessoais e aprimorados; a venda por lista continua permitindo escolher itens. Veja as condições em [Arsenal de Ascensão](ARSENAL.md).
 
 ## Instalação e testes
 
@@ -141,4 +141,12 @@ Os conjuntos são novos e têm nomes e atributos próprios; nesta versão usam d
 
 Na sala de hunts há dois portais adicionais: Fortaleza Astral (level 1600, Evolução IV) e Abismo Eterno (level 2600, Evolução IV). Cada sala possui 20 posições de monstros, portal de retorno e áreas isoladas que não alteram o mapa original. A primeira abriga Vigias e Devastadores Astrais; a segunda, Sentinelas e Tiranos do Vazio. Cada área pode conceder armas do patamar V ou VI e fragmentos do respectivo patamar.
 
-Dois baús adicionais no salão concedem conjuntos de armadura e escudo da classe: Conquista Astral exige 30 Devastadores Astrais e a Prova do Vazio, 40 Tiranos do Vazio. `!desafios` mostra o progresso e `!desafios resgatar, 4` ou `!desafios resgatar, 5` permite resgatar depois dos requisitos. Clicar no baú sem completar agora informa o número de abates, level e evolução exigidos. As peças são protegidas da venda automática; o comando explícito de vender raros continua disponível. O teste automatizado não substitui a conferência dos demais baús no mapa real.
+Dois baús adicionais no salão concedem conjuntos de armadura e escudo da classe: Conquista Astral exige 30 Devastadores Astrais e a Prova do Vazio, 40 Tiranos do Vazio. `!desafios` mostra o progresso e `!desafios resgatar, 4` ou `!desafios resgatar, 5` permite resgatar depois dos requisitos. Clicar no baú sem completar agora informa o número de abates, level e evolução exigidos. As peças entram na venda total; na venda por lista, raros exigem a opção explícita. O teste automatizado não substitui a conferência dos demais baús no mapa real.
+
+## Aprimoramento e retorno de vida
+
+`!aprimorar` explica o sistema. Use `!aprimorar arma`, `escudo`, `armadura`, `capacete`, `pernas` ou `botas` para aprimorar a peça equipada. Cada etapa tem sucesso garantido, vai até +8 e custa `100.000 × nível²` em gold do banco. Cada +1 acrescenta 5% aos atributos básicos de ataque, defesa e armadura da própria peça, calculados a partir dos valores anteriores ao primeiro aprimoramento. A melhoria também reforça magias ofensivas; para wands comuns, reforça o ataque básico. Atributos especiais existentes são preservados. Não altera os desenhos.
+
+Equipamentos com patamar de Ascensão ou aprimoramento concedem retorno de vida ao causar dano efetivo em monstros não invocados. Usa-se o maior patamar equipado, sem somar várias peças: +1 0,25%, +2 0,5%, +3 0,75%, +4 1%, +5 1,5%, +6 2%, +7 2,5% e +8 3%. Peça marcada como rara, mas sem patamar, concede 0,25%. A magia Vampirismo existente pode somar 10%, com recuperação total limitada a 10% da vida máxima por golpe. PvP, dano ambiental e monstros invocados não geram retorno. Valores fracionários abaixo de 1 ponto são arredondados para baixo.
+
+O treino automático nas salas de trainers dá 1,5× as tentativas de skill e o progresso de magic level que dava antes, alternando frações entre ciclos. Ganhos vindos de ataques manuais e outras fontes mantêm suas regras próprias.
