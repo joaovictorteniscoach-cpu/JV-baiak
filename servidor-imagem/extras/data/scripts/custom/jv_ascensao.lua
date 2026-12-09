@@ -180,7 +180,7 @@ function passo.onStepIn(creature,item,position,fromPosition)
             mensagem(player, sala and "Bosses: necessario level 300." or "Sala de boss indisponivel.")
             player:teleportTo(fromPosition,true); return true
         end
-        local livre=H.livre(player,pos(sala,-7,0),2)
+        local livre=H.livre(player,pos(sala,-12,0),2)
         if not livre or not player:teleportTo(livre) then
             mensagem(player,"Entrada ocupada; tente novamente."); player:teleportTo(fromPosition,true)
         else
@@ -414,11 +414,14 @@ function inicio.onStartup()
         for i,b in ipairs(bosses) do
             local sala={x=b.x,y=30000,z=7}
             local entrada=pos(P.hub,-9+(i-1)*6,10)
-            if MonsterType(b.nome) and H.criarSala(sala,10) and portal(pos(sala,-8,0),AID_VOLTA)
+            if MonsterType(b.nome) and H.criarSala(sala,16) and portal(pos(sala,-14,0),AID_VOLTA)
                 and portal(entrada,AID_BOSS+i) then
                 H.salasBoss[i]=sala
-                H.slots[#H.slots+1]={hunt={monstro=b.nome,respawn=150},pos=pos(sala,-2,-5)}
-                H.slots[#H.slots+1]={hunt={monstro=b.nome,respawn=150},pos=pos(sala,3,5)}
+                -- Quatro bosses afastados entre si e da chegada. O jogador pode
+                -- atrair um por vez; nenhum nasce junto ao portal de retorno.
+                for _,ponto in ipairs({{0,-10},{10,-10},{0,10},{10,10}}) do
+                    H.slots[#H.slots+1]={hunt={monstro=b.nome,respawn=75},pos=pos(sala,ponto[1],ponto[2])}
+                end
                 if not Game.createNpc(b.modelo,pos(entrada,0,-2),false,false) then
                     print('[Bosses] Nao foi possivel criar a identificacao de '..b.nome)
                 end

@@ -136,12 +136,12 @@ assert(tpBoss.destino.x==P.hub.x and tpBoss.destino.y==P.hub.y+3, "portal Bosses
 for i=1,4 do
  local sala=assert(H.salasBoss[i],"sala de boss ausente")
  assert(Tile(Position(P.hub.x-9+(i-1)*6,P.hub.y+10,7)):getItemById(1387).aid==47900+i)
- assert(Tile(Position(sala.x-8,sala.y,sala.z)):getItemById(1387).aid==47820)
+ assert(Tile(Position(sala.x-14,sala.y,sala.z)):getItemById(1387).aid==47820)
  local visitante=player();visitante.nivel=300
  move.onStepIn(visitante,{getActionId=function()return 47900+i end},Position(0,0,0),visitante.localidade)
- assert(visitante.localidade.x==sala.x-7,"entrada do boss falhou")
+ assert(visitante.localidade.x==sala.x-12,"entrada do boss falhou")
 end
-local total=8
+local total=16
 for i,h in ipairs(P.hunts)do
  assert(H.areas[i]);total=total+(h.boss and 56 or 84)
  assert(Tile(Position(h.x-h.raio+2,h.y,h.z)):getItemById(1387).aid==47820)
@@ -183,8 +183,13 @@ for i,h in ipairs(P.hunts) do
  end
 end
 for _,sala in pairs(H.salasBoss) do
- local qtd=0;for _,slot in ipairs(H.slots) do if slot.pos.z==sala.z and math.abs(slot.pos.x-sala.x)<10 and math.abs(slot.pos.y-sala.y)<10 then qtd=qtd+1 end end
- assert(qtd==2,'sala classica deve ter dois bosses')
+ local qtd=0;local pontos={}
+ for _,slot in ipairs(H.slots) do if slot.pos.z==sala.z and math.abs(slot.pos.x-sala.x)<16 and math.abs(slot.pos.y-sala.y)<16 then
+  qtd=qtd+1;assert(slot.hunt.respawn==75);assert(math.max(math.abs(slot.pos.x-(sala.x-12)),math.abs(slot.pos.y-sala.y))>=10)
+  for _,outro in ipairs(pontos) do assert(math.max(math.abs(slot.pos.x-outro.x),math.abs(slot.pos.y-outro.y))>=10,'bosses proximos demais') end
+  pontos[#pontos+1]=slot.pos
+ end end
+ assert(qtd==4,'sala classica deve ter quatro bosses')
 end
 assert(spawnCount==total);H.repor();assert(spawnCount==total,'duplicou monstros vivos')
 assert(not H.criarSala(P.hub,8),'sobrescreveu tiles ocupados')

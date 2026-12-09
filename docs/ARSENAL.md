@@ -56,6 +56,8 @@ Oito tentativas independentes, além dos treze raros reforçados, podem criar ar
 | Cripta Ancestral | 0,75% | II |
 | Covil dos Titãs | 1% | III |
 | Soberano Infernal | 12% | IV |
+| Fortaleza Astral | 1,5% | V |
+| Abismo Eterno | 2% | VI |
 | Demon comum | 2% | I |
 | Juggernaut comum | 5% | II |
 

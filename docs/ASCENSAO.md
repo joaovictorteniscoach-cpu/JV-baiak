@@ -95,11 +95,11 @@ python testes/teste_ascensao_arquivos.py /tmp/servidor-progressao
 
 Os testes executam o Lua real, compilam as funções C++ reais do ataque e conferem os dados da versão fixada. Ainda é necessário conferir o combate, sprites, teleporte e dificuldade no cliente/servidor em execução antes de declarar o balanceamento final.
 
-O portal antigo `Bosses` de Premia fica na sala de portais ao sair do templo. Ele leva ao salao das hunts novas; os quatro portais de bosses ficam na fileira inferior, identificados por modelos de Orshabaal, Ferumbras, Morgaroth e Ghazbaran. Exigem level 300 e cada sala tem dois bosses e um portal de retorno ao templo. Os monstros usam as estatisticas e drops originais, com reaparecimento de 150 segundos apos a morte. No mapa original, o portal antes tinha sido ligado por engano a sala de NPCs; a correcao preserva destinos personalizados diferentes desse erro conhecido.
+O portal antigo `Bosses` de Premia fica na sala de portais ao sair do templo. Ele leva ao salao das hunts novas; os quatro portais de bosses ficam na fileira inferior, identificados por modelos de Orshabaal, Ferumbras, Morgaroth e Ghazbaran. Exigem level 300 e cada sala tem quatro bosses separados em uma sala ampliada e um portal de retorno ao templo. A chegada fica afastada dos bosses para facilitar atrair um por vez. Os monstros mantêm os drops originais, com reaparecimento de 75 segundos apos a morte. No mapa original, o portal antes tinha sido ligado por engano a sala de NPCs; a correcao preserva destinos personalizados diferentes desse erro conhecido.
 
 Os portais **Spot 2** são áreas independentes para Caverna Infernal, Forja Abissal, Cripta Ancestral e Covil dos Titãs. Cada um tem sete andares, os mesmos monstros, requisitos e probabilidades do spot original. Os fragmentos e a garantia de loot são compartilhados com a hunt correspondente.
 
-Os spawns registrados de bosses do mapa e de Juggernaut também têm o intervalo reduzido à metade, uma única vez em cada posição; a regra não altera os monstros comuns. As salas dos quatro bosses e do Soberano usam 150 segundos.
+Os spawns registrados de bosses do mapa e de Juggernaut também têm o intervalo reduzido à metade, uma única vez em cada posição; a regra não altera os monstros comuns. As salas dos quatro bosses usam 75 segundos; o Trono do Soberano mantém 150 segundos.
 
 ### Novas criaturas e andares finais
 
