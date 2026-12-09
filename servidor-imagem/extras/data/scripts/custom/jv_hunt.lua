@@ -196,6 +196,18 @@ local function precoMercado(id,total)
     total.mercado[id]=preco
     return preco
 end
+-- O quadro e a venda por lista usam exatamente a mesma ordem de precos.
+function H.precoVenda(item,cache)
+    local tipo=item:getType()
+    local moedas=item.getWorth and item:getWorth() or 0
+    local quantidade=(tipo.isStackable and tipo:isStackable()) and math.max(1,item:getCount()) or 1
+    local id=item:getId()
+    local preco=(JV_PRECOS and JV_PRECOS[id]) or 0
+    if preco<=0 then preco=H.precosCompra[id] or 0 end
+    if preco<=0 and moedas<=0 then preco=precoMercado(id,cache) end
+    if preco<=0 then preco=100000 end
+    return moedas>0 and moedas or preco*quantidade,quantidade
+end
 local function venderDe(container,total,so)
     for i=container:getSize()-1,0,-1 do
         local item=container:getItem(i)
@@ -207,14 +219,7 @@ local function venderDe(container,total,so)
             -- listada pode conter itens listados, mas ela propria permanece.
             local elegivel=not isContainer or (item:getSize()==0 and tipo:isPickupable())
             if elegivel and so[item:getId()] then
-                    local moedas=item.getWorth and item:getWorth() or 0
-                    local quantidade=(tipo.isStackable and tipo:isStackable()) and math.max(1,item:getCount()) or 1
-                    local id=item:getId()
-                    local preco=(JV_PRECOS and JV_PRECOS[id]) or 0
-                    if preco<=0 then preco=H.precosCompra[id] or 0 end
-                    if preco<=0 and moedas<=0 then preco=precoMercado(id,total) end
-                    if preco<=0 then preco=100000 end
-                    local valor=moedas>0 and moedas or preco*quantidade
+                    local valor,quantidade=H.precoVenda(item,total)
                     -- Banco e calculos Lua devem permanecer inteiros exatos.
                     if valor<0 or valor>total.limite-total.ouro then total.semSaldo=total.semSaldo+quantidade
                     elseif item:remove() then total.ouro=total.ouro+valor;total.itens=total.itens+quantidade end

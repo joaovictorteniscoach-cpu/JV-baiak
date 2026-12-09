@@ -2,7 +2,7 @@ Module
   name: jv_listas
   description: JV Baiak - escolher itens para vender e mandar ao depot pelo menu do item
   author: JV Baiak
-  scripts: [ jv_listas, jv_iniciar ]
+  scripts: [ jv_listas, jv_quadro_vendas, jv_iniciar ]
   autoload: true
   autoload-priority: 1000
   sandboxed: true

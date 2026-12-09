@@ -104,6 +104,7 @@ local COMANDOS = {
     {'Comprar bless', function() falar('!bless') end},
     {'Vender lista mochila', function() falar('!venderloot mochila') end},
     {'Vender lista depot', function() falar('!venderloot depot') end},
+    {'Quadro de vendas', function() if JVQuadroVendas then JVQuadroVendas.alternar() end end},
     {'Mandar pro depot', function() falar('!depot') end},
     {'Lucro da hunt', function() falar('!hunt') end},
     {'Aprimorar itens', function() falar('!aprimorar') end},

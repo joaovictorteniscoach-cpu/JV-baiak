@@ -23,6 +23,7 @@ RUN cd /workspace \
  && cat /tmp/jv/jv_volta.lua >> otclientrc.lua && echo 'JVVolta.iniciar()' >> otclientrc.lua \
  && cat /tmp/jv/jv_listas.lua >> otclientrc.lua && echo 'JVListas.iniciar()' >> otclientrc.lua \
  && cat /tmp/jv/jv_layout.lua >> otclientrc.lua && echo 'JVLayout.iniciar()' >> otclientrc.lua \
+ && cat /tmp/jv/jv_quadro_vendas.lua >> otclientrc.lua && echo 'JVQuadroVendas.iniciar()' >> otclientrc.lua \
  && cat /tmp/jv/jv_barra.lua >> otclientrc.lua && echo 'JVBarra.iniciar()' >> otclientrc.lua \
  && cat /tmp/jv/jv_autoloot.lua >> otclientrc.lua && echo 'JVAutoLoot.iniciar()' >> otclientrc.lua \
  && cat /tmp/jv/jv_rapido.lua >> otclientrc.lua && echo 'JVRapido.iniciar()' >> otclientrc.lua \

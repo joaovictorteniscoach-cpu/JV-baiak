@@ -1,2 +1,2 @@
-function init() JVListas.iniciar() end
-function terminate() JVListas.parar() end
+function init() JVListas.iniciar(); JVQuadroVendas.iniciar() end
+function terminate() JVQuadroVendas.parar(); JVListas.parar() end
