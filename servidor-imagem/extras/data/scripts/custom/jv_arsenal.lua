@@ -10,7 +10,7 @@ end
 function A.identificar(item)
     local id=item and item:getCustomAttribute('jvarmaid')
     if type(id)~='string' then return nil end
-    local chave,n=id:match('^(%a+):([1-4])$')
+    local chave,n=id:match('^(%a+):([1-6])$')
     local f=familia(chave);n=tonumber(n)
     if f and f.item==item:getId() then return f,n end
 end
@@ -19,7 +19,7 @@ function A.podeUsar(player,item)
     local f,n=A.identificar(item)
     if not f then return false end
     return player:getVocation():getClientId()==f.classe and player:getLevel()>=C.levels[n]
-        and player:getStorageValue(C.evoStorage)>=n
+        and player:getStorageValue(C.evoStorage)>=C.evolucoes[n]
 end
 function A.equipamentoValido(player)
     for _,s in ipairs({CONST_SLOT_LEFT,CONST_SLOT_RIGHT})do
@@ -42,11 +42,11 @@ local function detalhes(f,n)
     elseif f.classe==2 then
         s='Atk '..f.ataque[n]..' (soma a municao); dano PvE +'..math.floor((C.distancia[n]-1)*100+0.5)..'%'
     else s='Atk '..f.ataque[n]..' / Def '..f.defesa[n] end
-    return s..'. Lv '..C.levels[n]..', Evolucao '..n..'.'
+    return s..'. Lv '..C.levels[n]..', Evolucao '..C.evolucoes[n]..'.'
 end
 function A.criar(chave,n,container)
     local f=familia(chave)
-    if not f or type(n)~='number' or n~=math.floor(n) or n<1 or n>4 then return nil end
+    if not f or type(n)~='number' or n~=math.floor(n) or n<1 or n>#C.levels then return nil end
     -- Marca o item antes de coloca-lo no corpo para que clientes com o corpo
     -- aberto recebam a imagem correta desde a primeira atualizacao.
     local item=Game.createItem(f.item,1)
@@ -59,9 +59,9 @@ function A.criar(chave,n,container)
     item:setCustomAttribute('jvarmaid',f.chave..':'..n)
     item:setCustomAttribute('jvarmaclasse',f.classe)
     item:setCustomAttribute('jvarmalevel',C.levels[n])
-    item:setCustomAttribute('jvarmaevolucao',n)
+    item:setCustomAttribute('jvarmaevolucao',C.evolucoes[n])
     item:setCustomAttribute('jvarmaevostorage',C.evoStorage)
-    item:setCustomAttribute('jvascensaotier',n) -- autoloot raro; patamar IV protegido na venda
+    item:setCustomAttribute('jvAscensaoTier',n) -- autoloot raro; patamar IV protegido na venda
     if container and container:addItemEx(item)~=RETURNVALUE_NOERROR then
         item:remove()
         return nil
@@ -127,10 +127,10 @@ function A.creditar(player,hunt)
 end
 function A.resgatar(player,chave,n)
     local f=familia(chave)
-    if not f or type(n)~='number' or n~=math.floor(n) or n<1 or n>4 then avisar(player,'Use !arsenal resgatar, familia, patamar (1 a 4).');return false end
+    if not f or type(n)~='number' or n~=math.floor(n) or n<1 or n>#C.levels then avisar(player,'Use !arsenal resgatar, familia, patamar (1 a 6).');return false end
     if player:getVocation():getClientId()~=f.classe then avisar(player,'Esta familia pertence a outra classe.');return false end
-    if player:getLevel()<C.levels[n] or player:getStorageValue(C.evoStorage)<n then
-        avisar(player,'Requer level '..C.levels[n]..' e Evolucao '..n..'.');return false
+    if player:getLevel()<C.levels[n] or player:getStorageValue(C.evoStorage)<C.evolucoes[n] then
+        avisar(player,'Requer level '..C.levels[n]..' e Evolucao '..C.evolucoes[n]..'.');return false
     end
     local key=C.fragmentosStorage+n-1
     local saldo=math.max(0,player:getStorageValue(key));local custo=C.custos[n]
@@ -172,7 +172,7 @@ function A.catalogo(player)
     local linhas={'ARSENAL DE ASCENSAO - sua proxima conquista','Arma garantida ate 20 abates validos sem arma na mesma hunt; no Soberano, ate 5. Demon e Juggernaut: ate 20 de cada.',
         'A garantia conta para quem teve o maior dano ou, se indisponivel, para quem matou. A arma vai para o corpo; o autoloot pode recolher.',
         'Se o corpo estiver cheio, a garantia continua para o proximo abate. Fragmentos e garantias ficam salvos no personagem.'}
-    for n=1,4 do
+    for n=1,#C.levels do
         local saldo=math.max(0,player:getStorageValue(C.fragmentosStorage+n-1))
         linhas[#linhas+1]='\nPATAMAR '..n..' - '..C.origem[n]..'\nFragmentos: '..saldo..'/'..C.custos[n]
         for _,f in ipairs(C.familias)do if f.classe==classe then

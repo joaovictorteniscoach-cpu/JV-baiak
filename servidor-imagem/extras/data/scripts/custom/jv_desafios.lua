@@ -9,6 +9,10 @@ D.quests={
   armadura={id=2466,nome='Armadura Abissal',valor=32},escudo={id=2514,nome='Escudo Abissal',valor=56}},
  {nome='Julgamento Celestial',hunt='Dominio da Fumaca',monstro='Arauto Celestial',meta=30,level=1000,evo=4,progresso=84012,resgatado=84112,
   armadura={id=2472,nome='Armadura Celestial',valor=40},escudo={id=2522,nome='Escudo Celestial',valor=65}},
+ {nome='Conquista Astral',hunt='Fortaleza Astral',monstro='Devastador Astral',meta=30,level=1600,evo=4,progresso=84013,resgatado=84113, porClasse=true,
+  armadura={id=2472,nome='Armadura Astral',valor=48},escudo={id=2522,nome='Escudo Astral',valor=74}},
+ {nome='Prova do Vazio',hunt='Abismo Eterno',monstro='Tirano do Vazio',meta=40,level=2600,evo=4,progresso=84014,resgatado=84114, porClasse=true,
+  armadura={id=2472,nome='Armadura do Vazio',valor=58},escudo={id=2522,nome='Escudo do Vazio',valor=85}},
 }
 local function avisar(p,m) p:sendTextMessage(MSG,'[Desafios] '..m) end
 function D.abate(p,nome)
@@ -34,15 +38,24 @@ local function criar(container,definicao,campo)
 end
 function D.resgatar(p,indice)
  local q=D.quests[indice]
- if not q then avisar(p,'Use !desafios resgatar, 1, 2 ou 3.');return false end
+ if not q then avisar(p,'Use !desafios resgatar, 1 a '..#D.quests..'.');return false end
  if p:getStorageValue(q.resgatado)==1 then avisar(p,'Voce ja recebeu este conjunto.');return false end
  if p:getLevel()<q.level or JV_EVOLUCAO.nivel(p)<q.evo or math.max(0,p:getStorageValue(q.progresso))<q.meta then
-  avisar(p,'Complete '..q.nome..' e alcance level '..q.level..' e Evolucao '..q.evo..'.');return false
+  avisar(p,q.nome..': '..math.max(0,p:getStorageValue(q.progresso))..'/'..q.meta..' '..q.monstro..'; precisa de level '..q.level..' e Evolucao '..q.evo..'.');return false
  end
  -- Prepara o conjunto inteiro em bolsa virtual; nunca marca a quest se falhar.
  local bolsa=Game.createItem(1988,1)
  if not bolsa then avisar(p,'Nao foi possivel preparar a recompensa.');return false end
- if not criar(bolsa,q.armadura,ITEM_ATTRIBUTE_ARMOR) or not criar(bolsa,q.escudo,ITEM_ATTRIBUTE_DEFENSE) then
+ local armadura,escudo=q.armadura,q.escudo
+ if q.porClasse then
+  local classe=p:getVocation():getClientId()
+  local nomes={[1]='Cavaleiro',[2]='Paladino',[3]='Mago',[4]='Druida'}
+  local nome=nomes[classe]
+  if not nome then bolsa:remove();avisar(p,'Sua classe nao possui conjunto cadastrado.');return false end
+  armadura={id=q.armadura.id,nome=q.armadura.nome..' - '..nome,valor=q.armadura.valor}
+  escudo={id=q.escudo.id,nome=q.escudo.nome..' - '..nome,valor=q.escudo.valor}
+ end
+ if not criar(bolsa,armadura,ITEM_ATTRIBUTE_ARMOR) or not criar(bolsa,escudo,ITEM_ATTRIBUTE_DEFENSE) then
   bolsa:remove();avisar(p,'Nao foi possivel preparar o conjunto.');return false
  end
  if p:addItemEx(bolsa,false)~=RETURNVALUE_NOERROR then
@@ -70,7 +83,8 @@ comando:separator(' ');comando:register()
 -- Baus fixos no salao das hunts (item imovel 5675); comando segue disponivel.
 local HUB=dofile('data/lib/jv_progressao.lua').hub
 local AID=48300
-local function localBau(i) return Position(HUB.x+(i-2)*6,HUB.y+14,HUB.z) end
+local offsets={-6,0,6,-12,12}
+local function localBau(i) return Position(HUB.x+offsets[i],HUB.y+14,HUB.z) end
 local acao=Action()
 function acao.onUse(p,item,fromPosition)
  local i=item:getActionId()-AID
@@ -80,7 +94,7 @@ function acao.onUse(p,item,fromPosition)
  D.resgatar(p,i)
  return true
 end
-acao:aid(48301,48302,48303);acao:register()
+acao:aid(48301,48302,48303,48304,48305);acao:register()
 local inicio=GlobalEvent('JVDesafiosBaus')
 inicio:type('startup')
 function inicio.onStartup()

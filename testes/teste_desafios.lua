@@ -51,6 +51,21 @@ D.abate(outro,q.monstro);assert(outro:getStorageValue(q.progresso)==-1)
 outro.nivel=600;outro.dados[T.P.storage]=1;D.abate(outro,q.monstro);assert(outro:getStorageValue(q.progresso)==-1)
 outro.dados[T.P.storage]=2;D.abate(outro,'outro');assert(outro:getStorageValue(q.progresso)==-1)
 assert(D.quests[2].progresso~=q.progresso and D.quests[3].resgatado~=q.resgatado)
+for classe=1,4 do
+ local jogador=T.player(classe);jogador.nivel=4200;jogador.dados[T.P.storage]=4
+ function jogador:addItemEx(item)self.entrega=item;return 0 end
+ for indice=4,5 do
+  local quest=D.quests[indice];jogador.dados[quest.progresso]=quest.meta
+  assert(D.resgatar(jogador,indice),'premio de classe nao entregue')
+  assert(#jogador.entrega.items==2 and jogador.entrega.items[1]:getCustomAttribute('jvLootRaro')==1)
+  assert(jogador.entrega.items[1].attrs[ITEM_ATTRIBUTE_NAME]:find(({[1]='Cavaleiro',[2]='Paladino',[3]='Mago',[4]='Druida'})[classe]))
+  assert(not D.resgatar(jogador,indice),'entrega duplicada')
+ end
+end
+for i,offset in ipairs({-6,0,6,-12,12}) do
+ local bau=assert(Tile(Position(30000+offset,30014,7)):getItemById(5675))
+ assert(bau:getActionId()==48300+i)
+end
 local a,b=T.player(),T.player();a.guid=51;b.guid=52;a.nivel=1000;b.nivel=1000
  a.dados[T.P.storage]=4;b.dados[T.P.storage]=4;b.localidade=a.localidade
  a.party={getMembers=function()return{a,b}end,getLeader=function()return a end}

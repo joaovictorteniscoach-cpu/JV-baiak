@@ -1,6 +1,6 @@
 # Arsenal de Ascensão
 
-28 armas com nomes próprios, requisitos e atributos individuais, em sete famílias e quatro patamares. Cada etapa acompanha o título de Ascensão da classe. As armas usam imagens distintas por família e patamar, aproveitando desenhos existentes no cliente 8.60. O servidor preserva os IDs reais, os atributos das armas já obtidas e os itens clássicos; não é necessário outro pacote de sprites.
+42 armas com nomes próprios, requisitos e atributos individuais, em sete famílias e seis patamares. Os patamares V e VI exigem a quarta evolução e level mais alto. As imagens aproveitam desenhos existentes no cliente 8.60; as novas armas V e VI usam o desenho clássico da família. O servidor preserva os IDs reais, os atributos das armas já obtidas e os itens clássicos; não é necessário outro pacote de sprites.
 
 ## Poder e requisitos
 
@@ -10,6 +10,8 @@
 | II | 600 | II | Forja Abissal / Cripta Ancestral | 250 |
 | III | 800 | III | Covil dos Titãs | 300 |
 | IV | 1000 | IV | Soberano Infernal | 12 |
+| V | 1600 | IV | Fortaleza Astral | 100 |
+| VI | 2600 | IV | Abismo Eterno | 150 |
 
 A evolução pode ser comprada antes desses levels; a arma é outra conquista. As variantes exigem a classe, level e evolução para equipar e atacar. Podem ser guardadas na mochila e negociadas entre jogadores. Os requisitos também são conferidos a cada ataque, inclusive após perda de level.
 
@@ -26,6 +28,8 @@ A evolução pode ser comprada antes desses levels; a arma é outra conquista. A
 Arco e besta somam o ataque à munição. Armas de Paladin também concedem +15% / +30% / +45% / +65% ao dano de distância e magias contra monstros. Cetros e bastões têm a faixa de ataque básico aplicada no motor e os mesmos percentuais nas magias ofensivas PvE. Não aumentam cura. O melhor bônus equipado prevalece; não se somam duas armas e o ataque básico mágico não recebe o percentual de magia novamente. No Knight, o ganho já entra no ataque/defesa reais.
 
 Esses valores precedem skills, magic level, resistências, evolução e maestria. Não representam um hit final garantido nem um teste de equilíbrio concluído. Os bônus de evolução/maestria/poder continuam exclusivos do dano contra monstros; os atributos físicos da arma valem nas fórmulas normais.
+
+Os novos patamares V e VI têm ataque/defesa respectivamente: espada 130/60 e 155/68; machado 145/56 e 172/64; martelo 139/60 e 165/68; arco 55 e 70; besta 62 e 78; cetro 370 e 440 de dano base máximo; bastão 360 e 430. Arco, besta, cetro e bastão concedem +85% e +110% às respectivas magias/dano PvE. Consulte `!arsenal` para os nomes e requisitos. As novas armas são conquistadas nas respectivas hunts, não são vendidas pelo NPC.
 
 ## Coleção
 
@@ -52,6 +56,8 @@ Oito tentativas independentes, além dos treze raros reforçados, podem criar ar
 | Cripta Ancestral | 0,75% | II |
 | Covil dos Titãs | 1% | III |
 | Soberano Infernal | 12% | IV |
+| Fortaleza Astral | 1,5% | V |
+| Abismo Eterno | 2% | VI |
 | Demon comum | 2% | I |
 | Juggernaut comum | 5% | II |
 
@@ -59,19 +65,19 @@ Cada tentativa escolhe uma das sete famílias com igual chance e não é multipl
 
 As armas de Demon e Juggernaut seguem os requisitos da tabela: por exemplo, uma arma I pode cair antes do level 400, mas só pode ser equipada a partir do level 400 e Evolução I. Essas mortes não dão fragmentos de hunt. Invocações de jogadores não dão o drop especial.
 
-Cada abate qualificado também dá um fragmento individual do patamar da hunt. Participantes vivos da party a até 20 tiles e no mesmo andar recebem progresso; líder duplicado e personagens distantes não recebem duas vezes. Não é necessário shared experience. Monstros invocados por jogadores não concedem progresso. O patamar IV é conquistado no Soberano e nos chefes finais do Trono. Fragmentos ficam salvos em storages separadas (79610–79613), não ocupam mochila e não são convertidos entre patamares.
+Cada abate qualificado também dá um fragmento individual do patamar da hunt. Participantes vivos da party a até 20 tiles e no mesmo andar recebem progresso; líder duplicado e personagens distantes não recebem duas vezes. Não é necessário shared experience. Monstros invocados por jogadores não concedem progresso. O patamar IV é conquistado no Soberano e nos chefes finais do Trono. Fragmentos ficam salvos em storages separadas (79610–79615), não ocupam mochila e não são convertidos entre patamares.
 
 `!arsenal` abre o catálogo nativo da própria classe, com saldo, requisitos, origem, poder e comando de cada arma. Exemplo: `!arsenal resgatar, cetro, 4`. Famílias: `espada`, `machado`, `martelo`, `arco`, `besta`, `cetro`, `bastao`. O resgate exige os fragmentos, requisitos e mochila equipada com espaço/capacidade; cobra somente após entregar a arma, sem jogá-la no chão. Assim há uma meta de conquista mesmo quando o drop não vem.
 
-O autoloot reconhece as armas como raras; a venda protege o patamar IV e variantes com marca antiga de raridade. A lista de ignorados prevalece. Os filtros do servidor continuam usando o ID real da família. As hotkeys do cliente usam a imagem exibida: se houver na mochila um item clássico com a mesma imagem, a seleção por hotkey pode ser ambígua; mova a arma diretamente pela mochila nesses casos.
+O autoloot reconhece as armas como raras; a venda protege os patamares IV a VI e variantes com marca antiga de raridade. A lista de ignorados prevalece. Os filtros do servidor continuam usando o ID real da família. As hotkeys do cliente usam a imagem exibida: se houver na mochila um item clássico com a mesma imagem, a seleção por hotkey pode ser ambígua; mova a arma diretamente pela mochila nesses casos.
 
 ## Venda por lista
 
-`!venderloot tudo mochila` ou `!venderloot tudo depot` vende em lote apenas itens marcados pelo autoloot desse personagem após esta atualização, sem exigir lista. Itens equipados, recipientes, moeda, loot de outro jogador e itens sem marca não são vendidos na venda geral. Loot identificado sem preço cadastrado vale 100.000 moedas por unidade. Itens do patamar IV e drops raros reconhecidos de chefes continuam protegidos; itens raros com marcas antigas também são preservados porque não registravam a origem. Não é possível incluí-los na venda geral. Itens antigos ou apanhados manualmente podem não ter identificação e continuam guardados; a venda por lista permite selecionar itens com preço cadastrado. Raros protegidos selecionados podem ser vendidos pelo preço cadastrado ou, se não houver preço, por 100.000 moedas cada.
+`!venderloot tudo mochila` ou `!venderloot tudo depot` vende em lote apenas itens marcados pelo autoloot desse personagem após esta atualização, sem exigir lista. Itens equipados, recipientes, moeda, loot de outro jogador e itens sem marca não são vendidos na venda geral. Loot identificado sem preço cadastrado vale 100.000 moedas por unidade. Itens dos patamares IV a VI e drops raros reconhecidos de chefes continuam protegidos; itens raros com marcas antigas também são preservados porque não registravam a origem. Não é possível incluí-los na venda geral. Itens antigos ou apanhados manualmente podem não ter identificação e continuam guardados; a venda por lista permite selecionar itens com preço cadastrado. Raros protegidos selecionados podem ser vendidos pelo preço cadastrado ou, se não houver preço, por 100.000 moedas cada.
 
 Adicione itens com `!venderloot add, nome` ou pelo menu do item; `!venderloot lista` mostra a seleção e `!venderloot remover, nome` a altera. `!venderloot mochila` e `!venderloot depot` vendem apenas os itens selecionados e com preço do Mercador Ze, inclusive dentro de bolsas aninhadas; depot usa o da cidade do personagem. A lista vazia não vende nada. O dinheiro vai para o banco, com intervalo de 60 segundos entre vendas bem-sucedidas.
 
-Itens de patamar IV e raros protegidos ficam guardados mesmo se o ID estiver na lista. Para incluí-los apenas na venda atual, o jogador pode escrever `!venderloot mochila raros` ou `!venderloot depot raros`. Esses itens recebem o preço base do Mercador ou 100.000 moedas se não houver preço, sem valor adicional pelos bônus. Itens antigos não necessariamente têm marca de raridade: mantenha-os fora da lista se não quiser vendê-los. A lista identifica o ID base compartilhado, não cada variante individual.
+Itens dos patamares IV a VI e raros protegidos ficam guardados mesmo se o ID estiver na lista. Para incluí-los apenas na venda atual, o jogador pode escrever `!venderloot mochila raros` ou `!venderloot depot raros`. Esses itens recebem o preço base do Mercador ou 100.000 moedas se não houver preço, sem valor adicional pelos bônus. Itens antigos não necessariamente têm marca de raridade: mantenha-os fora da lista se não quiser vendê-los. A lista identifica o ID base compartilhado, não cada variante individual.
 
 ## Validação e atualização
 
@@ -87,6 +93,6 @@ python testes/teste_arsenal_motor.py /tmp/servidor-progressao
 python testes/teste_ascensao_arquivos.py /tmp/servidor-progressao
 ```
 
-Os testes cobrem as 28 variantes, requisitos, bônus por origem de dano, perda de level, resgate sem duplicação, falhas de capacidade/criação, fragmentos por patamar, dupla e proteção da venda em lote. O teste C++ compila as funções reais extraídas do código com os patches e confere o dano básico de wand/rod, requisitos e atributos. Também conferimos os IDs/tipos no XML da base fixada. Esses checks não substituem uma hunt real com personagens e equipamentos representativos para ajustar a dificuldade final.
+Os testes cobrem as 42 variantes, requisitos, bônus por origem de dano, perda de level, resgate sem duplicação, falhas de capacidade/criação, fragmentos por patamar, dupla e proteção da venda em lote. O teste C++ compila as funções reais extraídas do código com os patches e confere o dano básico de wand/rod, requisitos e atributos. Também conferimos os IDs/tipos no XML da base fixada. Esses checks não substituem uma hunt real com personagens e equipamentos representativos para ajustar a dificuldade final.
 
-O NPC **Arsenal Ascensão**, junto ao Mestre das Classes no templo de Thunder City, vende as 28 armas por conversa: diga {armas}, escolha a família e o patamar e confirme {sim}. Os patamares I a IV custam, respectivamente, 500.000, 2.000.000, 8.000.000 e 30.000.000 de gold, usando mochila e banco. A compra permite trocar a arma; para equipar continuam valendo classe, level e evolução da peça.
+O NPC **Arsenal Ascensão**, junto ao Mestre das Classes no templo de Thunder City, vende as 28 armas dos patamares I a IV por conversa: diga {armas}, escolha a família e o patamar e confirme {sim}. Os patamares I a IV custam, respectivamente, 500.000, 2.000.000, 8.000.000 e 30.000.000 de gold, usando mochila e banco. A compra permite trocar a arma; para equipar continuam valendo classe, level e evolução da peça.

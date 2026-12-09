@@ -10,24 +10,24 @@ assert(C.evoStorage==T.P.storage)
 local nomes,ids={},{}
 for _,f in ipairs(C.familias)do
  local anterior=0
- for n=1,4 do
+ for n=1,6 do
   local i=assert(A.criar(f.chave,n))
   assert(i:getId()==f.item and i.attrs[ITEM_ATTRIBUTE_NAME]==f.nomes[n])
   assert(not nomes[f.nomes[n]] and not ids[i:getCustomAttribute('jvarmaid')],'identidade duplicada')
   nomes[f.nomes[n]],ids[i:getCustomAttribute('jvarmaid')]=true,true
   assert(i.attrs[ITEM_ATTRIBUTE_ATTACK]>anterior);anterior=i.attrs[ITEM_ATTRIBUTE_ATTACK]
   if f.defesa then assert(i.attrs[ITEM_ATTRIBUTE_DEFENSE]==f.defesa[n])end
-  local p=T.player(f.classe);p.dados[C.evoStorage]=n;p.nivel=C.levels[n]
+  local p=T.player(f.classe);p.dados[C.evoStorage]=C.evolucoes[n];p.nivel=C.levels[n]
   assert(A.podeUsar(p,i))
   p.nivel=C.levels[n]-1;assert(not A.podeUsar(p,i));p.nivel=C.levels[n]
-  p.dados[C.evoStorage]=n-1;assert(not A.podeUsar(p,i));p.dados[C.evoStorage]=n
+  p.dados[C.evoStorage]=C.evolucoes[n]-1;assert(not A.podeUsar(p,i));p.dados[C.evoStorage]=C.evolucoes[n]
   p.classe=f.classe%4+1;assert(not A.podeUsar(p,i))
  end
 end
-local total=0;for _ in pairs(ids)do total=total+1 end;assert(total==28)
+local total=0;for _ in pairs(ids)do total=total+1 end;assert(total==42)
 assert(ItemType(2400):getAttack()==48,'alterou item base')
 assert(not A.criar('inexistente',1) and not A.criar('espada',4.5) and not A.criar('espada','x'))
-print('OK: 28 identidades e nomes unicos, progressao crescente e requisitos das 4 classes')
+print('OK: 42 identidades e nomes unicos, progressao crescente e requisitos das 4 classes')
 
 local p=T.player(3);p.dados[C.evoStorage]=4;p.inventario[5]=A.criar('cetro',4)
 assert(JV_EVOLUCAO.ataque(p,ORIGIN_WAND)==10,'duplicou bonus do ataque basico da wand')
@@ -112,10 +112,10 @@ print('OK: fragmentos por patamar, dupla, distancia, invocacoes e drop independe
 
 JV_PRECOS={[2183]=3000}
 p=T.player(4);p.dados[C.evoStorage]=4;p.dados[79100]=2183;p.inventario[10]=mochila()
-local raro=A.criar('bastao',4);local normal=T.item(2183)
-p.inventario[10].itens={raro,normal}
+local raro=A.criar('bastao',4);local superior=A.criar('bastao',6);local normal=T.item(2183)
+p.inventario[10].itens={raro,superior,normal}
 T.comandos['!venderloot'].onSay(p,'!venderloot','')
-assert(not raro.removido and normal.removido,'venda em lote vendeu nova arma')
+assert(not raro.removido and not superior.removido and normal.removido,'venda em lote vendeu nova arma')
 print('OK: novas armas protegidas da venda em lote; loot normal preservado')
 
 -- Demon e Juggernaut deixam as armas no corpo antes da coleta automatica.

@@ -59,6 +59,7 @@ jobs:
           LuaRuntime().execute(Path('testes/teste_dano_nivel.lua').read_text())
           LuaRuntime().execute(Path('testes/teste_desafios.lua').read_text())
           LuaRuntime().execute(Path('testes/teste_hunts_desafios.lua').read_text())
+          LuaRuntime().execute(Path('testes/teste_hunts_avancadas.lua').read_text())
           LuaRuntime().execute(Path('testes/teste_caminho_otcv8.lua').read_text())
           LuaRuntime().execute(Path('testes/teste_toque_duplo.lua').read_text())
           LuaRuntime().execute(Path('testes/teste_venda_lista.lua').read_text())
