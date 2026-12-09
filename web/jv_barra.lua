@@ -46,7 +46,11 @@ local function colocar(lista)
                         naBarra[texto:lower()] = true
                     elseif barId == 1 then
                         local ok, m = pcall(Api.getMapping, tonumber(bi), tonumber(ki))
-                        local vazio = not (ok and m) and botao.item and botao.item:getItemId() == 0
+                        -- Um mapeamento pode conter apenas a tecla, sem acao.
+                        -- Isso tambem e um espaco livre para uma magia.
+                        local acao = ok and m and m.actionsetting
+                        local vazio = ok and (not acao or (type(acao)=='table' and not next(acao)))
+                            and botao.item and botao.item:getItemId() == 0
                         if vazio then livres[#livres + 1] = {botao = botao, bar = tonumber(bi), id = tonumber(ki)} end
                     end
                 end
@@ -87,9 +91,13 @@ local function receber(texto)
         if palavras and palavras ~= '' then lista[#lista + 1] = {palavras = palavras, grupo = grupo, level = tonumber(level)} end
     end
     B.ultima = lista
+    B.conhecidas = {}
+    for _,m in ipairs(lista) do B.conhecidas[m.palavras:lower()] = true end
     local tentativas = 0
     local function tentar()
         tentativas = tentativas + 1
+        local AB = modules.game_actionbar
+        if AB and AB.setJVKnownSpells then pcall(AB.setJVKnownSpells, B.conhecidas) end
         local ok, n = pcall(colocar, lista)
         if ok and n ~= nil then
             g_logger.info(string.format('JV_BARRA %d de %d magias', n, #lista))
@@ -151,7 +159,9 @@ function B.iniciar()
     -- voltou ao jogo (reconectou): pede a lista de novo
     pcall(vigiarBarra)
     connect(g_game, { onGameEnd = function()
+        B.conhecidas = nil
         local AB = modules.game_actionbar
+        if AB and AB.setJVKnownSpells then pcall(AB.setJVKnownSpells, nil) end
         if AB and AB.ApiJson and AB.ApiJson.saveData then pcall(AB.ApiJson.saveData) end
         if B.minimapa then removeEvent(B.minimapa) end
         B.minimapa = nil

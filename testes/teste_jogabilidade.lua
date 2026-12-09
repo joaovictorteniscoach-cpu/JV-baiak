@@ -93,6 +93,20 @@ local espera = timers[#timers]
 check(espera.ms==2500, 'Nao agendou recuperacao da resposta')
 espera.fn()
 check(JVRapido.cura==nil and not JVRapido.pendente and enviados[#enviados]=='', 'Nao recuperou confirmacao perdida')
+JVLayout={novaJanela=function() return g_ui.createWidget('UIWindow') end, terminarJanela=function()end}
+local anterior=#widgets
+JVRapido.configurarLimites()
+resposta(nil,79,'limites,70,50,30')
+local menosMagia=widgets[anterior+3]
+menosMagia.onClick()
+check(enviados[#enviados]=='limite:magia:65','botao de ajuste nao enviou o percentual correto')
+resposta(nil,79,'limites,65,50,30')
+resposta(nil,79,'limites,70,50,30')
+check(JVRapido.limites.vida==50 and JVRapido.limites.mana==30, 'Limites nao recebidos')
+JVRapido.ajustarLimite('vida',5)
+check(enviados[#enviados]=='limite:vida:55' and JVRapido.limites.vida==50, 'Limite nao aguardou confirmacao')
+resposta(nil,79,'limites,70,55,30');check(JVRapido.limites.vida==55, 'Limite confirmado nao atualizado')
+resposta(nil,79,'limites,101,55,30');check(JVRapido.limites.magia==70, 'Aceitou limite invalido')
 resposta(nil,79,'1,0,1'); JVRapido.botoes.cura.onClick()
 local antiga = timers[#timers]
 gameEvents.onGameEnd(); gameEvents.onGameStart(); resposta(nil,79,'1,0,1')

@@ -56,3 +56,15 @@ node testes/teste_controles_web.cjs
 Os testes de jogabilidade executam os módulos Lua reais com dependências controladas. Não substituem a conferência no aparelho e no servidor depois da atualização.
 
 O personagem não é desconectado por inatividade e a tentativa de retorno automático continua disponível após mais de uma hora. O navegador ou o sistema do celular ainda pode suspender a página ou a rede: ao voltar, o cliente pode precisar reconectar. Sair manualmente continua encerrando a sessão.
+
+### Limites de cura e poções
+
+No navegador, abra **Comandos → Ajustar cura e mana** e use os botões de menos e mais para escolher os limites em passos de 5%. A janela mostra os valores confirmados pelo servidor. As preferências ficam salvas por personagem. O padrão continua sendo magia de cura abaixo de 70% de vida, poção de vida abaixo de 50% e poção de mana abaixo de 30%.
+
+Em qualquer cliente, é possível escolher valores inteiros de 1 a 100 pelo chat: `!autocura magia,80`, `!autopocao vida,75` e `!autopocao mana,60`. `!autocura` e `!autopocao` mostram os valores e os estados atuais; os comandos `on` e `off` continuam disponíveis. O limite determina quando usar, não quantos pontos a poção restaura. A poção precisa estar na mochila e a cura não atua em zona de proteção.
+
+A correção evita bloquear uma magia automática por 30 segundos após uma falha temporária e tenta outra magia de cura disponível. A automação de poções funciona mesmo se o servidor estiver sem a função de lançar magias. Para lançar magias, o servidor ainda precisa do patch do motor, mana, nível, vocação, alvo e tempo de recarga adequados.
+
+### Atalhos e magias
+
+A barra do navegador considera como disponíveis as magias que o servidor envia para o personagem, pois a lista de vocações e níveis do cliente moderno pode ser diferente da versão 8.60 do servidor. A indicação visual não substitui as regras do servidor: mana, exaustão e alvo ainda são conferidos ao usar a magia. As camadas cinzas dos atalhos não recebem o toque. A lista é descartada ao trocar de personagem.
