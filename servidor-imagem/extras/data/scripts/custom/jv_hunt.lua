@@ -186,7 +186,7 @@ local function precoMercado(id,total)
     if total.mercado[id]~=nil then return total.mercado[id] end
     local preco=0
     if db and db.storeQuery and result and result.getNumber and result.free then
-        local ok,consulta=pcall(db.storeQuery,string.format('SELECT `price` FROM `market_history` WHERE `itemtype`=%d AND `state`=3 AND `price`>0 ORDER BY `inserted` DESC, `id` DESC LIMIT 1',id))
+        local ok,consulta=pcall(db.storeQuery,string.format('SELECT `price` FROM `market_history` WHERE `itemtype`=%d AND `state`=3 AND `price`>0 ORDER BY `id` DESC LIMIT 1',id))
         if ok and consulta then
             local leu,valor=pcall(result.getNumber,consulta,'price')
             pcall(result.free,consulta)
