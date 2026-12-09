@@ -18,14 +18,14 @@ local function falar(cid,tipo,msg)
  if pedido and pedido.ate<os.time() then escolha[cid]=nil;pedido=nil end
  if texto=='loja' or texto=='trade' or texto=='armas' or texto=='familias' then
   escolha[cid]=nil
-  handler:say('Escolha {espada}, {machado}, {martelo}, {arco}, {besta}, {cetro} ou {bastao}. Existem 4 patamares; o item exige level e evolucao para equipar.',cid)
+  handler:say('Escolha {espada}, {machado}, {martelo}, {arco}, {besta}, {cetro} ou {bastao}. Existem 8 patamares; o item exige level e evolucao para equipar.',cid)
  elseif obter(texto) then
   escolha[cid]={familia=texto,ate=os.time()+60}
-  handler:say('Escolha {patamar 1}, {patamar 2}, {patamar 3} ou {patamar 4}. Precos: 500 mil, 2 milhoes, 8 milhoes e 30 milhoes de gold.',cid)
- elseif texto:match('^patamar%s+[1-4]$') and pedido then
+  handler:say('Escolha {patamar 1}, {patamar 2}, {patamar 3}, {patamar 4}, {patamar 5} ou {patamar 6}, {patamar 7} ou {patamar 8}. Consulte o preco ao escolher.',cid)
+ elseif texto:match('^patamar%s+[1-8]$') and pedido then
   local n=tonumber(texto:match('%d'));local f=obter(pedido.familia)
   pedido.n=n;pedido.ate=os.time()+60
-  handler:say(f.nomes[n]..' custa '..C.precosLoja[n]..' gold. Para equipar: level '..C.levels[n]..', Evolucao '..n..' e vocacao da arma. Confirmar? {sim} ou {nao}.',cid)
+  handler:say(f.nomes[n]..' custa '..C.precosLoja[n]..' gold. Para equipar: level '..C.levels[n]..', Evolucao '..C.evolucoes[n]..' e vocacao da arma. Confirmar? {sim} ou {nao}.',cid)
  elseif texto=='sim' and pedido and pedido.n then
   escolha[cid]=nil
   if not JV_ARSENAL or not JV_ARSENAL.comprar then handler:say("A loja esta indisponivel; tente mais tarde.",cid);return true end

@@ -10,7 +10,7 @@ assert(C.evoStorage==T.P.storage)
 local nomes,ids={},{}
 for _,f in ipairs(C.familias)do
  local anterior=0
- for n=1,6 do
+ for n=1,8 do
   local i=assert(A.criar(f.chave,n))
   assert(i:getId()==f.item and i.attrs[ITEM_ATTRIBUTE_NAME]==f.nomes[n])
   assert(not nomes[f.nomes[n]] and not ids[i:getCustomAttribute('jvarmaid')],'identidade duplicada')
@@ -24,10 +24,10 @@ for _,f in ipairs(C.familias)do
   p.classe=f.classe%4+1;assert(not A.podeUsar(p,i))
  end
 end
-local total=0;for _ in pairs(ids)do total=total+1 end;assert(total==42)
+local total=0;for _ in pairs(ids)do total=total+1 end;assert(total==56)
 assert(ItemType(2400):getAttack()==48,'alterou item base')
 assert(not A.criar('inexistente',1) and not A.criar('espada',4.5) and not A.criar('espada','x'))
-print('OK: 42 identidades e nomes unicos, progressao crescente e requisitos das 4 classes')
+print('OK: 56 identidades e nomes unicos, progressao crescente e requisitos das 4 classes')
 
 local p=T.player(3);p.dados[C.evoStorage]=4;p.inventario[5]=A.criar('cetro',4)
 assert(JV_EVOLUCAO.ataque(p,ORIGIN_WAND)==10,'duplicou bonus do ataque basico da wand')
@@ -68,6 +68,11 @@ do
  q.inventario[10].ret=0;q.money=100000;q.removeMoney=function()return false end
  assert(not A.comprar(q,'espada',1) and q.banco==1000000 and q.inventario[10].ultimo.removido)
  assert(not A.comprar(q,'inexistente',1) and not A.comprar(q,'espada',9))
+ for _,f in ipairs(C.familias) do for n=5,8 do
+  local comprador=T.player(f.classe);comprador.money=0;comprador.banco=C.precosLoja[n];comprador.inventario[10]=mochila()
+  local ok=A.comprar(comprador,f.chave,n)
+  assert(ok and comprador.banco==0 and comprador.inventario[10].itens[1]:getCustomAttribute('jvarmaid')==f.chave..':'..n)
+ end end
 end
 print('OK: loja, pagamento misto, arma correta e falhas sem cobranca')
 p=T.player(3);p.dados[C.evoStorage]=4;p.inventario[10]=mochila()
@@ -191,6 +196,11 @@ do
  fala(101,1,'sim');assert(#compras==1,'compra repetida sem nova escolha')
  fala(102,1,'arco');fala(102,1,'patamar 1');sair(102);fala(102,1,'sim');assert(#compras==1,'compra apos sair')
  fala(102,1,'arco');fala(102,1,'patamar 1');fala(102,1,'nao');fala(102,1,'sim');assert(#compras==1,'compra apos cancelamento')
+ for n=5,8 do
+  fala(101,1,'espada');assert(respostas[101]:find('{patamar '..n..'}',1,true));fala(101,1,'patamar '..n)
+  assert(respostas[101]:find('Evolucao '..C.evolucoes[n],1,true) and respostas[101]:find(tostring(C.precosLoja[n]),1,true))
+  fala(101,1,'sim');assert(compras[#compras][3]==n)
+ end
  A.comprar=comprar;Player=anterior
 end
 print('OK: dialogo da loja por jogador, confirmacao e cancelamento')

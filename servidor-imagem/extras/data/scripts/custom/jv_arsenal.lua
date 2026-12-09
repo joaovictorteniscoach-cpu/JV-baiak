@@ -10,7 +10,7 @@ end
 function A.identificar(item)
     local id=item and item:getCustomAttribute('jvarmaid')
     if type(id)~='string' then return nil end
-    local chave,n=id:match('^(%a+):([1-6])$')
+    local chave,n=id:match('^(%a+):([1-8])$')
     local f=familia(chave);n=tonumber(n)
     if f and f.item==item:getId() then return f,n end
 end
@@ -127,13 +127,15 @@ function A.creditar(player,hunt)
 end
 function A.resgatar(player,chave,n)
     local f=familia(chave)
-    if not f or type(n)~='number' or n~=math.floor(n) or n<1 or n>#C.levels then avisar(player,'Use !arsenal resgatar, familia, patamar (1 a 6).');return false end
+    if not f or type(n)~='number' or n~=math.floor(n) or n<1 or n>#C.levels then avisar(player,'Use !arsenal resgatar, familia, patamar (1 a 8).');return false end
     if player:getVocation():getClientId()~=f.classe then avisar(player,'Esta familia pertence a outra classe.');return false end
     if player:getLevel()<C.levels[n] or player:getStorageValue(C.evoStorage)<C.evolucoes[n] then
         avisar(player,'Requer level '..C.levels[n]..' e Evolucao '..C.evolucoes[n]..'.');return false
     end
+    local custo=C.custos[n]
+    if not custo then avisar(player,'Este patamar esta disponivel na loja do Arsenal.');return false end
     local key=C.fragmentosStorage+n-1
-    local saldo=math.max(0,player:getStorageValue(key));local custo=C.custos[n]
+    local saldo=math.max(0,player:getStorageValue(key))
     if saldo<custo then avisar(player,'Fragmentos '..n..': '..saldo..'/'..custo..'. Conquiste nas hunts desse patamar.');return false end
     local mochila=player:getSlotItem(CONST_SLOT_BACKPACK)
     if not mochila or not mochila:isContainer() then avisar(player,'Equipe uma mochila com espaco.');return false end
@@ -173,10 +175,11 @@ function A.catalogo(player)
         'A garantia conta para quem teve o maior dano ou, se indisponivel, para quem matou. A arma vai para o corpo; o autoloot pode recolher.',
         'Se o corpo estiver cheio, a garantia continua para o proximo abate. Fragmentos e garantias ficam salvos no personagem.'}
     for n=1,#C.levels do
-        local saldo=math.max(0,player:getStorageValue(C.fragmentosStorage+n-1))
-        linhas[#linhas+1]='\nPATAMAR '..n..' - '..C.origem[n]..'\nFragmentos: '..saldo..'/'..C.custos[n]
+        local custo=C.custos[n]
+        local saldo=custo and math.max(0,player:getStorageValue(C.fragmentosStorage+n-1)) or 0
+        linhas[#linhas+1]='\nPATAMAR '..n..' - '..C.origem[n]..(custo and ('\nFragmentos: '..saldo..'/'..custo) or ('\nCompra na loja: '..C.precosLoja[n]..' gold'))
         for _,f in ipairs(C.familias)do if f.classe==classe then
-            linhas[#linhas+1]=f.nomes[n]..' - '..detalhes(f,n)..'\nEscolher: !arsenal resgatar, '..f.chave..', '..n
+            linhas[#linhas+1]=f.nomes[n]..' - '..detalhes(f,n)..(custo and ('\nEscolher: !arsenal resgatar, '..f.chave..', '..n) or '\nComprar no NPC Arsenal Ascensao.')
         end end
     end
     linhas[#linhas+1]='\nUm fragmento por abate qualificado nas hunts do patamar; IV no Soberano e chefes finais. Dupla proxima recebe para ambos. Fragmentos nao ocupam a mochila. Armas podem ser negociadas; os requisitos continuam valendo.'

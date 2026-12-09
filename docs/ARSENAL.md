@@ -1,6 +1,6 @@
 # Arsenal de Ascensão
 
-42 armas com nomes próprios, requisitos e atributos individuais, em sete famílias e seis patamares. Os patamares V e VI exigem a quarta evolução e level mais alto. As imagens aproveitam desenhos existentes no cliente 8.60; as novas armas V e VI usam o desenho clássico da família. O servidor preserva os IDs reais, os atributos das armas já obtidas e os itens clássicos; não é necessário outro pacote de sprites.
+56 armas com nomes próprios, requisitos e atributos individuais, em sete famílias e oito patamares. Os patamares V e VI exigem a quarta evolução e level mais alto. As imagens aproveitam desenhos existentes no cliente 8.60; as armas V a VIII usam o desenho clássico da família. O servidor preserva os IDs reais, os atributos das armas já obtidas e os itens clássicos; não é necessário outro pacote de sprites.
 
 ## Poder e requisitos
 
@@ -12,6 +12,8 @@
 | IV | 1000 | IV | Soberano Infernal | 12 |
 | V | 1600 | IV | Fortaleza Astral | 100 |
 | VI | 2600 | IV | Abismo Eterno | 150 |
+| VII | 3300 | VII | Loja do Arsenal | — |
+| VIII | 4000 | VIII | Loja do Arsenal | — |
 
 A evolução pode ser comprada antes desses levels; a arma é outra conquista. As variantes exigem a classe, level e evolução para equipar e atacar. Podem ser guardadas na mochila e negociadas entre jogadores. Os requisitos também são conferidos a cada ataque, inclusive após perda de level.
 
@@ -29,7 +31,7 @@ Arco e besta somam o ataque à munição. Armas de Paladin também concedem +15%
 
 Esses valores precedem skills, magic level, resistências, evolução e maestria. Não representam um hit final garantido nem um teste de equilíbrio concluído. Os bônus de evolução/maestria/poder continuam exclusivos do dano contra monstros; os atributos físicos da arma valem nas fórmulas normais.
 
-Os novos patamares V e VI têm ataque/defesa respectivamente: espada 130/60 e 155/68; machado 145/56 e 172/64; martelo 139/60 e 165/68; arco 55 e 70; besta 62 e 78; cetro 370 e 440 de dano base máximo; bastão 360 e 430. Arco, besta, cetro e bastão concedem +85% e +110% às respectivas magias/dano PvE. Consulte `!arsenal` para os nomes e requisitos. As novas armas são conquistadas nas respectivas hunts, não são vendidas pelo NPC.
+Os novos patamares V e VI têm ataque/defesa respectivamente: espada 130/60 e 155/68; machado 145/56 e 172/64; martelo 139/60 e 165/68; arco 55 e 70; besta 62 e 78; cetro 370 e 440 de dano base máximo; bastão 360 e 430. Arco, besta, cetro e bastão concedem +85% e +110% às respectivas magias/dano PvE. Consulte `!arsenal` para os nomes e requisitos. As armas I a VI podem ser conquistadas nas hunts ou compradas do NPC; VII e VIII estão disponíveis pela loja.
 
 ## Coleção
 
@@ -101,6 +103,10 @@ python testes/teste_arsenal_motor.py /tmp/servidor-progressao
 python testes/teste_ascensao_arquivos.py /tmp/servidor-progressao
 ```
 
-Os testes cobrem as 42 variantes, requisitos, bônus por origem de dano, perda de level, resgate sem duplicação, falhas de capacidade/criação, fragmentos por patamar, dupla e seleção da venda por lista. O teste C++ compila as funções reais extraídas do código com os patches e confere o dano básico de wand/rod, requisitos e atributos. Também conferimos os IDs/tipos no XML da base fixada. Esses checks não substituem uma hunt real com personagens e equipamentos representativos para ajustar a dificuldade final.
+Os testes cobrem as 56 variantes, requisitos, bônus por origem de dano, perda de level, resgate sem duplicação, falhas de capacidade/criação, fragmentos por patamar, dupla e seleção da venda por lista. O teste C++ compila as funções reais extraídas do código com os patches e confere o dano básico de wand/rod, requisitos e atributos. Também conferimos os IDs/tipos no XML da base fixada. Esses checks não substituem uma hunt real com personagens e equipamentos representativos para ajustar a dificuldade final.
 
-O NPC **Arsenal Ascensão**, junto ao Mestre das Classes no templo de Thunder City, vende as 28 armas dos patamares I a IV por conversa: diga {armas}, escolha a família e o patamar e confirme {sim}. Os patamares I a IV custam, respectivamente, 500.000, 2.000.000, 8.000.000 e 30.000.000 de gold, usando mochila e banco. A compra permite trocar a arma; para equipar continuam valendo classe, level e evolução da peça.
+O NPC **Arsenal Ascensão**, junto ao Mestre das Classes no templo de Thunder City, vende as armas dos oito patamares: diga {armas}, escolha a família e o patamar e confirme {sim}. Os preços de I a VIII são 500.000, 2.000.000, 8.000.000, 30.000.000, 120.000.000, 480.000.000, 900.000.000 e 1.500.000.000 gold; são aceitos valores da mochila e do banco. Comprar não exige o level da arma, mas equipá-la exige a classe, o level e a evolução indicados na tabela. As armas VII e VIII são vendidas na loja e não têm drop ou fragmentos próprios.
+
+O **Mestre das Classes** oferece evoluções I a VIII nos levels 200, 400, 600, 800, 1200, 2000, 3000 e 4000. A progressão anterior e os requisitos dos itens V e VI são preservados. As evoluções aumentam o dano contra monstros, a defesa e a velocidade; o intervalo de ataque chega ao limite de 200 ms. Os valores ainda devem ser equilibrados em combate real.
+
+A armadura equipada pode ser aprimorada em oito etapas com `!aprimorar armadura`, de +1 a +8. Cada etapa aumenta em 5% os atributos básicos da peça, até 40%; o custo é `100.000 × nível²` em gold do banco. Armas, escudos, capacetes, pernas e botas também aceitam esse aprimoramento. Esses níveis +1 a +8 são separados dos patamares das armas e das evoluções de classe.
