@@ -23,6 +23,7 @@ local OPCOES = {
     {'Tirar das listas', function(id) falar('!venderloot remove, ' .. id); falar('!depot remove, ' .. id) end},
     {'Vender lista da mochila', function() falar('!venderloot mochila') end},
     {'Vender lista do depot', function() falar('!venderloot depot') end},
+    {'Quadro de vendas', function() if JVQuadroVendas then JVQuadroVendas.alternar() end end},
     {'Como usar a lista', function() falar('!venderloot ajuda') end},
 }
 

@@ -81,6 +81,12 @@ A lista usa o ID base do item, compartilhado por variantes clássicas e aprimora
 
 O preço segue esta ordem: preço de venda cadastrado, menor preço de compra em lojas NPC XML, última negociação aceita do mercado, ou 100.000 gold por unidade quando não houver preço cadastrado. Moedas listadas vão para o banco pelo próprio valor. Há intervalo de 60 segundos entre vendas bem-sucedidas.
 
+## Quadro visual de vendas
+
+No navegador, abra **Comandos → Quadro de vendas**; no PC/Android, use o botão de loja ou o menu do item. Escolha mochila ou depósito e toque nas peças que deseja vender. Cada linha mostra o ícone, o nome, o nível de aprimoramento, a quantidade e o preço. Toque em **Revisar venda** e confira o total antes de confirmar. O quadro é uma seleção individual para essa venda: ele não altera a lista persistente usada pelos botões de venda em lote. Itens equipados não aparecem.
+
+A cotação usa as mesmas regras de preço da venda por lista e não adiciona um valor extra por aprimoramento. A seleção expira após três minutos; se uma peça mudar, o recipiente for trocado ou o preço mudar, atualize antes de vender. O quadro exibe até 300 itens, prioriza peças aprimoradas quando há mais itens e informa esse limite. Bolsas só aparecem quando estiverem vazias. O servidor valida a identidade e o estado das peças no momento da confirmação.
+
 ## Validação e atualização
 
 Regras editáveis: `data/lib/jv_arsenal.lua`. Comandos/resgate: `data/scripts/custom/jv_arsenal.lua`. O patch nativo 0007 valida equipamentos e faz wands/rods usarem a faixa de dano da variante, mantendo as armas normais com suas fórmulas originais. Inclui leitura/remoção compatível com chaves de atributos antigos em caixa mista. A atualização exige recompilar o servidor pelo instalador; copiar apenas Lua é insuficiente.
