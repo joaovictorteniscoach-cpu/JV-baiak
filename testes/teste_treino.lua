@@ -42,7 +42,8 @@ local knight = novoJogador(1, 8, sala, {[CONST_SLOT_LEFT] = 2400, [CONST_SLOT_RI
 local mago = novoJogador(2, 5, salaPremium, {[CONST_SLOT_LEFT] = 2190})
 local paladino = novoJogador(3, 3, cidade, {[CONST_SLOT_LEFT] = 2389})
 local semArma = novoJogador(4, 4, sala, {})
-local players = {knight, mago, paladino, semArma}
+local renascido=novoJogador(5, 12, sala, {[CONST_SLOT_LEFT]=2400})
+local players = {knight, mago, paladino, semArma,renascido}
 Game = {getPlayers = function() return players end}
 
 dofile(arg[1])
@@ -52,14 +53,15 @@ local function check(cond, desc) assert(cond, "FALHOU: " .. desc); ok = ok + 1 e
 check(registrados.global and registrados.global.ms == 2000, "globalevent registrado com intervalo")
 check(registrados.talk and registrados.talk.sep == " ", "talkaction registrada")
 
-for i = 1, 3 do registrados.global.onThink(2000) end
-check(knight.tries[SKILL_SWORD] == 3 and knight.tries[SKILL_SHIELD] == 3, "knight treina sword + shielding")
-check(knight.mana == 15, "knight ganha magic (5 x 3)")
-check(knight.idle == 3, "knight nao cai por AFK")
+for i = 1, 4 do registrados.global.onThink(2000) end
+check(knight.tries[SKILL_SWORD] == 6 and knight.tries[SKILL_SHIELD] == 6, "knight treina sword + shielding")
+check(knight.mana == 30, "knight ganha magic (5 x 4 x 1.5)")
+check(knight.idle == 4, "knight nao cai por AFK")
 check(#knight.msgs == 1 and knight.msgs[1]:find("sword %+ shielding %+ magic level"), "aviso de inicio unico")
-check(mago.tries[SKILL_FIST] == nil and mago.mana == 120, "mago (MS) com wand: so magic 40 x 3")
+check(mago.tries[SKILL_FIST] == nil and mago.mana == 240, "mago (MS) com wand: so magic 40 x 4 x 1.5")
 check(paladino.mana == 0 and next(paladino.tries) == nil and #paladino.msgs == 0, "fora da sala nao treina")
-check(semArma.tries[SKILL_FIST] == 3, "knight sem arma treina fist")
+check(semArma.tries[SKILL_FIST] == 6, "knight sem arma treina fist")
+check(renascido.tries[SKILL_SWORD] == 6 and renascido.mana == 30, "vocation de segunda promocao treina corretamente")
 
 knight.pos = cidade
 registrados.global.onThink(2000)

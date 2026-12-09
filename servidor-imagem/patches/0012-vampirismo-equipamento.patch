@@ -1,0 +1,40 @@
+--- a/src/game.cpp
++++ b/src/game.cpp
+@@ -4140,15 +4140,29 @@
+ 		}
+ 
+ 		target->drainHealth(attacker, realDamage);
+-		// Vampirismo: apenas dano efetivo de jogador em monstro nao invocado.
+-		// O limite por acerto evita curas desproporcionais em dano de area.
++		// Recuperacao por itens: apenas dano real em monstros nao invocados.
++		// Usa o maior patamar equipado, sem acumular varias pecas.
+ 		Monster* vampTarget = target->getMonster();
+-		if (attackerPlayer && attackerPlayer->getHealth() > 0 && vampTarget && !vampTarget->getMaster() &&
+-		    attackerPlayer->getCondition(CONDITION_REGENERATION, CONDITIONID_COMBAT, 8420)) {
+-			const int32_t cura = std::min<int32_t>(realDamage / 10, attackerPlayer->getMaxHealth() / 10);
+-			if (cura > 0) {
+-				attackerPlayer->gainHealth(attackerPlayer, cura);
+-			}
++		if (attackerPlayer && attackerPlayer->getHealth() > 0 && vampTarget && !vampTarget->getMaster()) {
++			int32_t grau = 0;
++			const slots_t equipamentos[] = {CONST_SLOT_HEAD, CONST_SLOT_NECKLACE, CONST_SLOT_ARMOR,
++				CONST_SLOT_RIGHT, CONST_SLOT_LEFT, CONST_SLOT_LEGS, CONST_SLOT_FEET, CONST_SLOT_RING};
++			for (slots_t slot : equipamentos) {
++				Item* equipamento = attackerPlayer->getInventoryItem(slot);
++				if (!equipamento || !equipamento->hasAttribute(ITEM_ATTRIBUTE_CUSTOM)) { continue; }
++				for (const char* chave : {"jvplus", "jvascensaotier"}) {
++					const auto* attr = equipamento->getCustomAttribute(chave);
++					const int64_t* n = attr ? boost::get<int64_t>(&attr->value) : nullptr;
++					if (n) { grau = std::max<int32_t>(grau, static_cast<int32_t>(std::min<int64_t>(8, std::max<int64_t>(0, *n)))); }
++				}
++				if (equipamento->getCustomAttribute("jvlootraro")) { grau = std::max<int32_t>(grau, 1); }
++			}
++			static const int32_t percentuais[] = {0, 25, 50, 75, 100, 150, 200, 250, 300}; // pontos base
++			int32_t pontos = percentuais[grau];
++			if (attackerPlayer->getCondition(CONDITION_REGENERATION, CONDITIONID_COMBAT, 8420)) { pontos += 1000; }
++			const int32_t cura = static_cast<int32_t>(std::min<int64_t>((static_cast<int64_t>(realDamage) * pontos) / 10000,
++				attackerPlayer->getMaxHealth() / 10));
++			if (cura > 0) { attackerPlayer->gainHealth(attackerPlayer, cura); }
+ 		}
+ 		addCreatureHealth(spectators, target);
+ 	}

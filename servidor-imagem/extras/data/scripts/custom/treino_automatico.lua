@@ -31,15 +31,14 @@ local cfg = {
 
 TREINO_AUTO.cfg = cfg
 TREINO_AUTO.jogadores = TREINO_AUTO.jogadores or {}
+TREINO_AUTO.metades = TREINO_AUTO.metades or {}
 
 local MSG = MESSAGE_STATUS_CONSOLE_BLUE
 
 local function vocacaoBase(player)
 	local id = player:getVocation():getId()
-	if id > 4 then
-		return id - 4
-	end
-	return id
+	if id > 0 then return ((id - 1) % 4) + 1 end
+	return 0
 end
 
 local function dentroDaArea(pos)
@@ -114,15 +113,21 @@ end
 
 local function treinar(player)
 	local skill, escudo = equipamento(player)
+	-- Alterna 1x e 2x: em dois ciclos, ganho exato de 1,5x mesmo para
+	-- tentativas inteiras. A fracao de mana do knight tambem e preservada.
+	local guid=player:getGuid()
+	local metade=TREINO_AUTO.metades[guid] or 0
+	TREINO_AUTO.metades[guid]=1-metade
+	local function fator(valor) return math.floor(valor*3/2 + metade*0.5) end
 	if skill and cfg.tentativasArma > 0 then
-		player:addSkillTries(skill, cfg.tentativasArma)
+		player:addSkillTries(skill, fator(cfg.tentativasArma))
 	end
 	if escudo and cfg.tentativasEscudo > 0 then
-		player:addSkillTries(SKILL_SHIELD, cfg.tentativasEscudo)
+		player:addSkillTries(SKILL_SHIELD, fator(cfg.tentativasEscudo))
 	end
 	local mana = cfg.manaPorCiclo[vocacaoBase(player)] or 0
 	if mana > 0 then
-		player:addManaSpent(mana)
+		player:addManaSpent(fator(mana))
 	end
 	if cfg.evitarKickAfk and player.resetIdleTime then
 		player:resetIdleTime()
@@ -228,6 +233,7 @@ local function ciclo()
 				player:sendTextMessage(MSG, "[Treino Automatico] Pausado: voce saiu da sala de treino.")
 			end
 			jogadores[guid] = nil
+			TREINO_AUTO.metades[guid] = nil
 		end
 	end
 	return true

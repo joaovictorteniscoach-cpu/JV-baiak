@@ -3,7 +3,7 @@
 --
 --   !hunt          XP/h, gold/h, monstros mortos e tempo desde que voce entrou
 --   !hunt reset    zera a contagem (ex.: ao chegar numa hunt nova)
---   !venderloot tudo mochila|depot: vende loot identificado, exceto raros protegidos;
+--   !venderloot tudo mochila|depot: vende tudo, inclusive raros e pocoes;
 --                  o dinheiro vai para o banco (espera 1 minuto entre uma venda e outra)
 --   !depot         manda itens da mochila para o seu depot (1 vez por hora)
 --
@@ -59,7 +59,7 @@ function entrar.onLogin(player)
 		player:setStorageValue(MARCA_OURO, 1)
 		player:setStorageValue(AUTOLOOT_STORAGE_GOLD, 1)
 		player:sendTextMessage(MSG, "[JV Baiak] O dinheiro do loot agora vai direto para o seu banco. " ..
-			"Comandos: !hunt, !venderloot (somente sua lista) e !depot (manda itens para o depot).")
+			"Comandos: !hunt, !venderloot (lista ou tudo mochila/depot) e !depot (manda itens para o depot).")
 	end
 	return true
 end
@@ -176,32 +176,52 @@ local function comandoDeLista(player, qual, param, comando)
 end
 
 -- ---------------------------------------------------------------- !venderloot
--- A lista continua disponivel. A venda geral exige a marca do autoloot;
--- so a venda pela lista permite escolher raros. O ID identifica a familia base.
-local function venderDe(container, total, so, incluirRaros, dono)
-    for i = container:getSize() - 1, 0, -1 do
-        local item = container:getItem(i)
+-- Venda geral inclui os itens da mochila/depot, inclusive raros e pocao.
+-- A venda por lista continua seletiva. Nunca vende o recipiente principal.
+local okPrecos,precosCompra=pcall(dofile,'data/lib/jv_precos_compra.lua')
+H.precosCompra=(okPrecos and type(precosCompra)=='table') and precosCompra or {}
+-- Ultima negociacao efetivamente aceita (state=3), nao ofertas apenas anunciadas.
+-- Cada ID e consultado uma vez por venda; se o mercado nao existir usa o fallback.
+local function precoMercado(id,total)
+    if total.mercado[id]~=nil then return total.mercado[id] end
+    local preco=0
+    if db and db.storeQuery and result and result.getNumber and result.free then
+        local ok,consulta=pcall(db.storeQuery,string.format('SELECT `price` FROM `market_history` WHERE `itemtype`=%d AND `state`=3 AND `price`>0 ORDER BY `id` DESC LIMIT 1',id))
+        if ok and consulta then
+            local leu,valor=pcall(result.getNumber,consulta,'price')
+            pcall(result.free,consulta)
+            if leu then preco=math.max(0,tonumber(valor) or 0) end
+        end
+    end
+    total.mercado[id]=preco
+    return preco
+end
+local function venderDe(container,total,so,incluirRaros,todos)
+    for i=container:getSize()-1,0,-1 do
+        local item=container:getItem(i)
         if item then
-            local tier = tonumber(item:getCustomAttribute('jvAscensaoTier') or 0) or 0
-            local protegido = tier >= 4 or item:getCustomAttribute('jvLootRaro')
-            local identificado = item:getCustomAttribute('jvLootColetado') and item:getCustomAttribute('jvLootDono') == dono
-            if protegido and not incluirRaros then
-                total.protegidos=total.protegidos+1
-            elseif item:isContainer() then
-                if item:getSize()>0 then venderDe(item,total,so,incluirRaros,dono) end
-            elseif not so and not identificado then
-                total.semIdentificacao=total.semIdentificacao+math.max(1,item:getCount())
-            elseif (not so or so[item:getId()]) and not (item.getWorth and item:getWorth()>0) then
-                local preco = JV_PRECOS and JV_PRECOS[item:getId()]
-                -- Sem preco, nunca converte suprimento comprado ou item antigo
-                -- sem marca em dinheiro: so loot marcado ou raro escolhido.
-                if (not preco or preco<=0) and (identificado or (protegido and incluirRaros)) then preco=100000 end
-                local quantidade=math.max(1,item:getCount())
-                if not preco or preco<=0 then
-                    total.semPreco=total.semPreco+quantidade
-                elseif item:remove() then
-                    total.ouro=total.ouro+preco*quantidade
-                    total.itens=total.itens+quantidade
+            local isContainer=item:isContainer()
+            if isContainer then venderDe(item,total,so,incluirRaros,todos) end
+            local tier=tonumber(item:getCustomAttribute('jvAscensaoTier') or 0) or 0
+            local protegido=tier>=4 or item:getCustomAttribute('jvLootRaro')
+            local tipo=item:getType()
+            -- Recipientes vazios comuns podem ser vendidos na venda geral;
+            -- caixas fixas do sistema e bolsas com algo que nao saiu ficam.
+            local elegivel=not isContainer or (todos and item:getSize()==0 and tipo:isPickupable())
+            if elegivel and (todos or (so and so[item:getId()])) then
+                if protegido and not (todos or incluirRaros) then total.protegidos=total.protegidos+1
+                else
+                    local moedas=item.getWorth and item:getWorth() or 0
+                    local quantidade=(tipo.isStackable and tipo:isStackable()) and math.max(1,item:getCount()) or 1
+                    local id=item:getId()
+                    local preco=(JV_PRECOS and JV_PRECOS[id]) or 0
+                    if preco<=0 then preco=H.precosCompra[id] or 0 end
+                    if preco<=0 and moedas<=0 then preco=precoMercado(id,total) end
+                    if preco<=0 then preco=100000 end
+                    local valor=moedas>0 and moedas or preco*quantidade
+                    -- Banco e calculos Lua devem permanecer inteiros exatos.
+                    if valor<0 or valor>total.limite-total.ouro then total.semSaldo=total.semSaldo+quantidade
+                    elseif item:remove() then total.ouro=total.ouro+valor;total.itens=total.itens+quantidade end
                 end
             end
         end
@@ -220,7 +240,7 @@ function vender.onSay(player, words, param)
     elseif escolha=='mochila raros' or escolha=='bag raros' then origem='mochila';incluirRaros=true
     elseif escolha=='depot raros' then origem='depot';incluirRaros=true
     else
-        player:sendTextMessage(MSG,'[Venda] Loot identificado: !venderloot tudo mochila ou tudo depot. Sem preco cadastrado: 100000 cada. Raros ficam protegidos. Para vender raros escolhidos: add, nome e mochila raros ou depot raros.')
+        player:sendTextMessage(MSG,'[Venda] !venderloot tudo mochila ou tudo depot vende todos os itens, inclusive raros e pocoes. Usa preco de venda, compra de NPC, mercado ou 100000 sem cadastro.')
         return false
     end
     local set,n=itensDaLista(player,'venda')
@@ -241,19 +261,19 @@ function vender.onSay(player, words, param)
         player:sendTextMessage(MSG,'[Venda] '..(origem=='depot' and 'Depot da cidade vazio ou indisponivel.' or 'Equipe uma mochila.') )
         return false
     end
-    local total={ouro=0,itens=0,protegidos=0,semPreco=0,semIdentificacao=0}
+    local total={ouro=0,itens=0,protegidos=0,semSaldo=0,mercado={},limite=9007199254740991-player:getBankBalance()}
     local filtro
     if not todos then filtro=set end
-    venderDe(recipiente,total,filtro,incluirRaros,player:getGuid())
+    venderDe(recipiente,total,filtro,incluirRaros,todos)
     if total.itens==0 then
-        player:sendTextMessage(MSG,'[Venda] Nenhum item '..(todos and 'identificado ' or 'da lista ')..'foi vendido de '..origem..'. Raros protegidos: '..total.protegidos..'; sem identificacao: '..total.semIdentificacao..'; sem preco: '..total.semPreco..'.')
+        player:sendTextMessage(MSG,'[Venda] Nenhum item foi vendido de '..origem..'. Protegidos na lista: '..total.protegidos..'; acima do limite do banco: '..total.semSaldo..'.')
         return false
     end
     player:setStorageValue(ESPERA_VENDA,agora()+60)
     player:setBankBalance(player:getBankBalance()+total.ouro)
     sessao(player).venda=sessao(player).venda+total.ouro
     player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
-    player:sendTextMessage(MSG,string.format('[Venda] %d item(ns) %svendidos do(a) %s por %s gold para o banco. Raros protegidos: %d; sem identificacao: %d; sem preco: %d.',total.itens,todos and '' or 'da lista ',origem,formatar(total.ouro),total.protegidos,total.semIdentificacao,total.semPreco))
+    player:sendTextMessage(MSG,string.format('[Venda] %d item(ns) %svendidos de %s por %s gold para o banco. Protegidos na lista: %d; acima do limite do banco: %d.',total.itens,todos and '' or 'da lista ',origem,formatar(total.ouro),total.protegidos,total.semSaldo))
     return false
 end
 vender:separator(" ")

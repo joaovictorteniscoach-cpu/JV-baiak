@@ -1,61 +1,56 @@
--- Fluxo da venda real com mochilas/depot e itens protegidos simulados.
+-- Venda real: todos os itens, moedas e sacolas, alem da modalidade por lista.
 dofile('testes/teste_progressao.lua')
 local T=JV_TEST_PROGRESSAO;local p=T.player(1);local cmd=T.comandos['!venderloot']
-local function container(itens)
- return {itens=itens,getId=function()return 1988 end,getCustomAttribute=function()end,isContainer=function()return true end,getSize=function(s)return #s.itens end,
-  getItem=function(s,i)return s.itens[i+1]end}
+local function objeto(id,opts)
+ opts=opts or {};local i={id=id,attrs=opts.attrs or {},filhos=opts.filhos,removido=false,fail=opts.fail}
+ function i:getId()return self.id end
+ function i:getCustomAttribute(k)return self.attrs[k]end
+ function i:isContainer()return self.filhos~=nil end
+ function i:getSize()return #self.filhos end
+ function i:getItem(n)return self.filhos[n+1]end
+ function i:getType()return{isStackable=function()return opts.stack or false end,isPickupable=function()return opts.pickup~=false end}end
+ function i:getCount()return opts.count or 1 end
+ function i:getWorth()return opts.worth or 0 end
+ function i:remove()
+  if self.fail then return false end
+  self.removido=true
+  if self.parent then for n,v in ipairs(self.parent.filhos)do if v==self then table.remove(self.parent.filhos,n);break end end end
+  return true
+ end
+ if i.filhos then for _,x in ipairs(i.filhos)do x.parent=i end end
+ return i
 end
-local comum=T.item(2183);local fora=T.item(2400);local raro=T.item(2183)
-raro:setCustomAttribute('jvLootRaro',1)
-local mochila=container({comum,fora,raro});p.inventario[10]=mochila
-local noDepot=T.item(2183);local depot=container({container({noDepot})})
+local function saco(items,opts)opts=opts or {};opts.filhos=items;return objeto(1988,opts)end
+local function liberar()p.dados[79005]=0 end
 p.getTown=function()return{getId=function()return 1 end}end
-p.getDepotChest=function(_,id,criar)assert(id==1 and criar==false);return depot end
-JV_PRECOS={[2183]=3000,[2400]=10000}
-cmd.onSay(p,'!venderloot','mochila')
-assert(not comum.removido and not fora.removido and p.msg:find('Lista vazia'),'venda sem lista')
-p.dados[79100]=2183
-cmd.onSay(p,'!venderloot','mochila')
-assert(comum.removido and not fora.removido and not raro.removido and p.banco==3000,'mochila/lista/raros')
-p.dados[79005]=0
-cmd.onSay(p,'!venderloot','depot')
-assert(noDepot.removido and p.banco==6000 and not fora.removido,'depot ou bolsa aninhada')
-p.dados[79005]=0
-local mochila2=container({raro});p.inventario[10]=mochila2
-cmd.onSay(p,'!venderloot','mochila raros')
-assert(raro.removido and p.banco==9000,'escolha explicita de raro')
-p.dados[79005]=0
-local falha=T.item(2183);falha.remove=function()return false end;p.inventario[10]=container({falha})
-cmd.onSay(p,'!venderloot','mochila')
-assert(p.banco==9000 and not falha.removido,'creditou item que nao foi removido')
-p.dados[79005]=0
-local item1=T.item(2183);local item2=T.item(2400);local semPreco=T.item(9999);local protegido=T.item(2183)
-item1:setCustomAttribute('jvLootColetado',1);item2:setCustomAttribute('jvLootColetado',1);semPreco:setCustomAttribute('jvLootColetado',1)
-item1:setCustomAttribute('jvLootDono',p:getGuid());item2:setCustomAttribute('jvLootDono',p:getGuid());semPreco:setCustomAttribute('jvLootDono',p:getGuid())
-semPreco.getCount=function()return 2 end
-protegido:setCustomAttribute('jvLootRaro',1)
-local pessoal=T.item(2183)
-p.inventario[10]=container({item1,container({item2,semPreco,protegido,pessoal})})
+local depot;p.getDepotChest=function(_,id,criar)assert(id==1 and not criar);return depot end
+JV_PRECOS={[2183]=3000,[2400]=10000};JV_HUNT.precosCompra={[7620]=50,[1988]=20}
+local comum=objeto(2183);local raro=objeto(2183,{attrs={jvLootRaro=1}});local pessoal=objeto(2400)
+local pocoes=objeto(7620,{stack=true,count=4});local sempreco=objeto(9999,{stack=true,count=2});local moeda=objeto(2148,{stack=true,count=100,worth=100})
+local bolsa=saco({pessoal,pocoes,sempreco,moeda});local mochila=saco({comum,raro,bolsa});p.inventario[10]=mochila
 cmd.onSay(p,'!venderloot','tudo mochila')
-assert(item1.removido and item2.removido and semPreco.removido and not protegido.removido and not pessoal.removido and p.banco==222000,'venda geral, preco, identificacao, raridade ou bolsas aninhadas')
-p.dados[79005]=0
-local depositoItem=T.item(2400);depositoItem:setCustomAttribute('jvLootColetado',1);depositoItem:setCustomAttribute('jvLootDono',p:getGuid());depot=container({container({depositoItem})})
-cmd.onSay(p,'!venderloot','tudo depot')
-assert(depositoItem.removido and p.banco==232000,'venda geral do depot')
-p.dados[79005]=0
-p.inventario[10]=container({protegido});p.dados[79100]=2183
-cmd.onSay(p,'!venderloot','mochila raros')
-assert(protegido.removido and p.banco==235000,'venda explicita de raro selecionado')
-local indefinido=T.item(9999);p.dados[79005]=0;p.dados[79100]=9999;p.inventario[10]=container({indefinido})
-cmd.onSay(p,'!venderloot','mochila')
-assert(not indefinido.removido and p.banco==235000,'item nao identificado e sem preco pode gerar dinheiro')
-p.dados[79005]=0
-local outroDono=T.item(2183);outroDono:setCustomAttribute('jvLootColetado',1);outroDono:setCustomAttribute('jvLootDono',999)
-p.inventario[10]=container({outroDono});cmd.onSay(p,'!venderloot','tudo mochila')
-assert(not outroDono.removido and p.banco==235000,'loot de outro jogador vendido automaticamente')
-p.dados[79005]=0
-local evoluido=T.item(2183);evoluido:setCustomAttribute('jvAscensaoTier',2);evoluido:setCustomAttribute('jvLootColetado',1);evoluido:setCustomAttribute('jvLootDono',p:getGuid())
-local chefe=T.item(2183);chefe:setCustomAttribute('jvAscensaoTier',4);chefe:setCustomAttribute('jvLootColetado',1);chefe:setCustomAttribute('jvLootDono',p:getGuid())
-p.inventario[10]=container({evoluido,chefe});cmd.onSay(p,'!venderloot','tudo mochila')
-assert(evoluido.removido and not chefe.removido and p.banco==238000,'raridade de chefe ou loot evoluido comum')
-print('OK: venda geral e por lista, mochila/depot, raro opcional e sem credito em falha')
+assert(comum.removido and raro.removido and pessoal.removido and pocoes.removido and sempreco.removido and moeda.removido and bolsa.removido)
+assert(not mochila.removido,'vendeu mochila principal')
+assert(p.banco==3000+3000+10000+200+200000+100+20,'precos, moedas ou quantidade incorretos: '..p.banco)
+liberar()
+local falha=objeto(2183,{fail=true});local escondido=saco({falha});depot=saco({escondido},{pickup=false})
+local antes=p.banco;cmd.onSay(p,'!venderloot','tudo depot')
+assert(not falha.removido and not escondido.removido and p.banco==antes,'removeu bolsa com item nao vendido')
+liberar();falha.fail=false;cmd.onSay(p,'!venderloot','tudo depot')
+assert(falha.removido and escondido.removido and not depot.removido and p.banco==antes+3020,'depot ou bolsa incorretos')
+liberar()
+local r=objeto(2183,{attrs={jvAscensaoTier=8}});local c=objeto(2183);p.inventario[10]=saco({r,c});p.dados[79100]=2183
+antes=p.banco;cmd.onSay(p,'!venderloot','mochila')
+assert(c.removido and not r.removido and p.banco==antes+3000,'lista nao preservou raro')
+liberar();cmd.onSay(p,'!venderloot','mochila raros');assert(r.removido,'raro escolhido nao vendido')
+liberar()
+-- Preco de mercado registrado e consultado uma vez por ID.
+local consultas=0;db={storeQuery=function(q)consultas=consultas+1;assert(q:find('`state`=3'));return 10 end}
+result={getNumber=function(_,campo)assert(campo=='price');return 777 end,free=function()end}
+local m1,m2=objeto(9001),objeto(9001);p.inventario[10]=saco({m1,m2});antes=p.banco
+cmd.onSay(p,'!venderloot','tudo mochila')
+assert(m1.removido and m2.removido and p.banco==antes+1554 and consultas==1,'preco historico de mercado')
+liberar();db=nil;result=nil
+local protegido=objeto(2400);p.inventario[10]=saco({protegido});p.bank=9007199254740991;p.banco=9007199254740991
+cmd.onSay(p,'!venderloot','tudo mochila');assert(not protegido.removido,'removeu item acima do limite seguro do banco')
+print('OK: venda total, preco de compra, fallback, moedas, raros, bolsas, falhas e limite do banco')
