@@ -362,6 +362,12 @@ main() {
 	VAMPIRISMO="$(python3 "$BASE/servidor-imagem/ferramentas/registrar_vampirismo.py" "$SRV/data")" \
 		|| falha "nao consegui registrar a magia Vampirismo"
 	if [ "$VAMPIRISMO" -gt 0 ]; then REINICIAR_SERVIDOR=1; fi
+	MAGIAS_AJUSTADAS="$(python3 "$BASE/servidor-imagem/ferramentas/limitar_exaustao_magias.py" "$SRV/data")" \
+		|| falha "nao consegui limitar a exaustao das magias"
+	if [ "$MAGIAS_AJUSTADAS" -gt 0 ]; then
+		REINICIAR_SERVIDOR=1
+		ok "recarga limitada a 3 segundos ($MAGIAS_AJUSTADAS magias ajustadas)"
+	fi
 	PRECOS_COMPRA="$(python3 "$BASE/servidor-imagem/ferramentas/gerar_precos_compra.py" "$SRV/data")" \
 		|| falha "nao consegui gerar os precos de compra dos NPCs"
 	if [ "$PRECOS_COMPRA" -gt 0 ]; then REINICIAR_SERVIDOR=1; fi
