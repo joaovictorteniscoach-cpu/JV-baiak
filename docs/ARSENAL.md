@@ -81,7 +81,7 @@ Use `!venderloot add, nome` para incluir um tipo, `!venderloot remover, nome` pa
 
 A lista usa o ID base do item, compartilhado por variantes clássicas e aprimoradas. Ao listar uma família, todas as variantes dela que estiverem no recipiente escolhido podem ser vendidas. Itens vestidos permanecem protegidos mesmo quando o tipo está na lista.
 
-O preço segue esta ordem: preço de venda cadastrado, menor preço de compra nas lojas NPC (XML e scripts Lua das lojas, como runas, poções e wands), última negociação aceita do mercado, ou 100.000 gold por unidade quando não houver preço cadastrado. Itens criados por magia (comida do `exevo pan`, runas e flechas conjuradas) que nenhuma loja vende valem o preço do material gasto ou 1 gold, para não gerar dinheiro infinito. Moedas listadas vão para o banco pelo próprio valor. Há intervalo de 10 segundos entre vendas bem-sucedidas.
+O preço segue esta ordem: preço de venda cadastrado, menor preço de compra nas lojas NPC (XML e scripts Lua das lojas, como runas, poções e wands), nas alavancas de runas, poções e itens e nos comandos de compra (`!aol`, `!machete`), última negociação aceita do mercado, ou 100.000 gold por unidade quando não houver preço cadastrado. Itens criados por magia (comida do `exevo pan`, runas e flechas conjuradas) que nenhuma loja vende valem o preço do material gasto ou 1 gold, para não gerar dinheiro infinito. Moedas listadas vão para o banco pelo próprio valor. Há intervalo de 10 segundos entre vendas bem-sucedidas.
 
 ## Quadro visual de vendas
 

@@ -100,8 +100,8 @@ jobs:
           sudo jvbaiak criar-gm robogm Robo12345 "Robo Gm" >> "$R" 2>&1
           # O Mestre das Classes exige vocacao e level 200 para a Evolucao I.
           sudo docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_PASSWORD" mariadb -ujvbaiak jvbaiak -e "UPDATE players SET vocation=4, level=200, experience=131360000 WHERE name=\"Robo Gm\""' >> "$R" 2>&1
-          echo "== precos de venda (SD 2268, small health 8704, mana 7620, comida 2696/2681/2690) ==" >> "$R"
-          sudo grep -E "^\s*\[(2268|8704|7620|2696|2681|2690)\]" /opt/jvbaiak/servidor/data/lib/jv_precos_compra.lua >> "$R" 2>&1 || echo "sem precos" >> "$R"
+          echo "== precos de venda (SD 2268, small health 8704, mana 7620, comida 2696/2681/2690, AOL 2173, machete 2420, chave 8978) ==" >> "$R"
+          sudo grep -E "^\s*\[(2268|8704|7620|2696|2681|2690|2173|2420|8978)\]" /opt/jvbaiak/servidor/data/lib/jv_precos_compra.lua >> "$R" 2>&1 || echo "sem precos" >> "$R"
           echo "== magias de jogador com recarga acima de 2 s ==" >> "$R"
           sudo python3 - >> "$R" 2>&1 <<'PY' || true
           import re

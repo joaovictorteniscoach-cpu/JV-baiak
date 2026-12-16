@@ -23,6 +23,13 @@ local function ouro(v)
  local r=s:reverse():gsub('(%d%d%d)','%1.'):reverse()
  return (r:gsub('^%.',''))
 end
+-- Valor curto para caber na linha: 15.000 -> 15k, 1.500.000 -> 1,5kk
+local function curto(v)
+ v=v or 0
+ if v>=1000000 then return (string.format('%.1f',v/1000000):gsub('%.0$',''):gsub('%.',','))..'kk' end
+ if v>=10000 then return math.floor(v/1000)..'k' end
+ return ouro(v)
+end
 -- Mapa do servidor (todas as pecas): so vale para a abertura atual.
 local function mapaAtual()
  if Q.mapa and Q.token and Q.mapa.token==Q.token then return Q.mapa end
@@ -51,7 +58,7 @@ local function desenhar()
   if e then
    linha.botao:show();linha.icone:show();linha.iguais:show()
    local bonus=(e.plus>0 and not e.nome:match('%+'..e.plus..'$')) and (' +'..e.plus) or ((e.plus==0 and e.tier>0) and (' T'..e.tier) or '')
-   linha.botao:setText((Q.marcados[e.indice] and '[X] ' or '[ ] ')..e.nome..bonus..' x'..e.quantidade..' - '..ouro(e.valor)..' gp')
+   linha.botao:setText((Q.marcados[e.indice] and '[X] ' or '[ ] ')..e.nome..bonus..(e.quantidade>1 and (' x'..e.quantidade) or '')..' - '..curto(e.valor))
    pcall(function() linha.icone:setItemId(e.sprite) end)
   else linha.botao:hide();linha.icone:hide();linha.iguais:hide() end
  end
@@ -162,7 +169,8 @@ local function criar()
  for i=1,5 do
   local indice=i
   local b=botao(w,'',0,48+(i-1)*37,214,34,function()Q.marcar(indice)end)
-  pcall(function()b:setTextOffset({x=14,y=0})end)
+  -- texto alinhado a esquerda (depois do icone): o [X] sempre aparece
+  pcall(function()b:setTextAlign(AlignLeft)end);pcall(function()b:setTextOffset({x=34,y=0})end)
   local icone=g_ui.createWidget('Item',b);posicao(icone,2,1,30,30)
   pcall(function()icone:setVirtual(true)end);pcall(function()icone:setPhantom(true)end)
   local iguais=botao(w,'Iguais',218,48+(i-1)*37,50,34,function()Q.iguais(indice)end)
