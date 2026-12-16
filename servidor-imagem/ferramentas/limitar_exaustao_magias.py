@@ -24,9 +24,7 @@ def limitar(data):
         nonlocal total
         pilha.append(tag)
         if (pilha != ["spells", "instant"] or not attrs.get("words")
-                or attrs.get("group", "").lower() not in GRUPOS
-                or attrs.get("script") == "support/jv_vampirismo.lua"
-                or attrs["words"].strip().lower() == "utito vita sanguis"):
+                or attrs.get("group", "").lower() not in GRUPOS):
             return
         chaves = {k for k in RECARGAS & attrs.keys()
                   if re.fullmatch(r"[0-9]+", attrs[k].strip()) and int(attrs[k]) > LIMITE_MS}

@@ -37,9 +37,9 @@ class ExaustaoMagias(unittest.TestCase):
         self.xml.write_bytes(antes)
         self.xml.chmod(0o640)
         esperado = antes.replace(b"'6000'", b"'2000'").replace(b'"5000"', b'"2000"')
-        for v in (b'4000', b'7000', b'3200'):
+        for v in (b'4000', b'7000', b'3200', b'60000'):
             esperado = esperado.replace(v, b'2000')
-        self.assertEqual(mod.limitar(self.data), 3)
+        self.assertEqual(mod.limitar(self.data), 4)
         self.assertEqual(self.xml.read_bytes(), esperado)
         self.assertEqual(self.xml.stat().st_mode & 0o777, 0o640)
         self.assertEqual(mod.limitar(self.data), 0)

@@ -4,7 +4,7 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
-SPELL = '''\t<instant group="support" spellid="250" name="Vampirismo" words="utito vita sanguis" level="200" mana="250" premium="0" aggressive="0" selftarget="1" exhaustion="60000" groupcooldown="2000" needlearn="0" script="support/jv_vampirismo.lua">
+SPELL = '''\t<instant group="support" spellid="250" name="Vampirismo" words="utito vita sanguis" level="200" mana="250" premium="0" aggressive="0" selftarget="1" exhaustion="2000" groupcooldown="2000" needlearn="0" script="support/jv_vampirismo.lua">
 \t</instant>
 '''
 
