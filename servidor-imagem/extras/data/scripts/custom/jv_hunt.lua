@@ -263,7 +263,7 @@ function vender.onSay(player, words, param)
         player:sendTextMessage(MSG,'[Venda] Nenhum item da lista foi vendido de '..origem..'. Acima do limite do banco: '..total.semSaldo..'.')
         return false
     end
-    player:setStorageValue(ESPERA_VENDA,agora()+60)
+    player:setStorageValue(ESPERA_VENDA,agora()+10)
     player:setBankBalance(player:getBankBalance()+total.ouro)
     sessao(player).venda=sessao(player).venda+total.ouro
     player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)

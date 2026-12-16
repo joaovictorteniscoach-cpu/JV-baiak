@@ -1,7 +1,12 @@
 -- Quadro visual de venda: selecao explicita por instancia, separada da lista em lote.
-local Q={sessoes={},sequencia=0}
-local OPCODE,MAX_ITENS,POR_PAGINA,VALIDADE,ESPERA=81,300,5,180,79005
+-- Ao abrir, o servidor tambem manda um "mapa" com cotacao, grupo (itens iguais) e
+-- tipo de cada peca, para o cliente marcar "iguais", "todos" ou "vender tudo".
+local Q={sessoes={},sequencia=0,cache={mercado={},expira=0}}
+local OPCODE,MAX_ITENS,POR_PAGINA,VALIDADE,ESPERA,INTERVALO=81,300,5,180,79005,10
 local MSG=MESSAGE_STATUS_CONSOLE_BLUE
+-- Tipos do mapa: 0 loot comum, 1 aprimorado/raro, 2 moeda, 3 suprimento ou ferramenta.
+-- "Todos" e "Vender tudo" marcam apenas o tipo 0; os demais so por escolha do jogador.
+local FERRAMENTAS={[2120]=true,[2553]=true,[2554]=true,[2420]=true,[2550]=true,[2580]=true,[5710]=true,[3976]=true}
 local function msg(p,s)p:sendTextMessage(MSG,'[Quadro de venda] '..s)end
 local function enviar(p,s)if p:isUsingOtClient() then p:sendExtendedOpcode(OPCODE,s) end end
 local function codificar(s)
@@ -43,6 +48,26 @@ end
 local function vendavel(item)
  if not item:isContainer() then return true end
  return item:getSize()==0 and item:getType():isPickupable()
+end
+local function tipoMapa(item,e)
+ if (item.getWorth and item:getWorth() or 0)>0 then return 2 end
+ if e.especial or item:getCustomAttribute('jvLootRaro')~=nil then return 1 end
+ local tipo=item:getType();local nome=tostring(e.nome or ''):lower()
+ local runa,municao=false,false
+ pcall(function() runa=tipo:isRune() and true or false end)
+ pcall(function() municao=WEAPON_AMMO~=nil and tipo:getWeaponType()==WEAPON_AMMO end)
+ if runa or municao or FERRAMENTAS[item:getId()] or nome:find('potion',1,true) or nome:find(' rune',1,true) then return 3 end
+ return 0
+end
+-- Cotacoes de mercado sao reaproveitadas por 30 s entre aberturas do quadro.
+local function cachePrecos()
+ if os.time()>Q.cache.expira then Q.cache={mercado={},expira=os.time()+30} end
+ return Q.cache
+end
+local function enviarMapa(p,s)
+ local partes={}
+ for n,e in ipairs(s.itens) do partes[n]=string.format('%.0f',e.valor or 0)..','..e.grupo..','..e.tipo end
+ enviar(p,'mapa|'..s.token..'|'..s.origem..'|'..table.concat(partes,';'))
 end
 local function resolver(raiz,caminho)
  local c=raiz
@@ -103,16 +128,33 @@ local function abrir(p,origem)
   end
  end
  percorrer(raiz,{},0)
+ -- Cotacao, grupo e tipo de todas as pecas: permite marcar itens de outras paginas.
+ local cache,grupos,ng=cachePrecos(),{},0
+ for _,e in ipairs(itens) do
+  local item=e.ref
+  e.valor,e.quantidade=JV_HUNT.precoVenda(item,cache)
+  e.tipo=tipoMapa(item,e)
+  local chave=table.concat({item:getId(),e.nome,e.plus,e.tier,tostring(item:getCustomAttribute('jvarmaid') or ''),
+   tostring(item:getCustomAttribute('jvLootRaro') or '')},'\31')
+  if not grupos[chave] then ng=ng+1;grupos[chave]=ng end
+  e.grupo=grupos[chave]
+ end
  Q.sequencia=Q.sequencia+1
- local s={token=Q.sequencia,raiz=raiz,origem=origem,itens=itens,cache={mercado={}},limite=truncado,expira=os.time()+VALIDADE}
+ local s={token=Q.sequencia,raiz=raiz,origem=origem,itens=itens,cache=cache,limite=truncado,expira=os.time()+VALIDADE}
  local cid=p:getId()
  Q.sessoes[cid]=s
  local token=s.token
  if addEvent then addEvent(function() local atual=Q.sessoes[cid];if atual and atual.token==token then Q.sessoes[cid]=nil end end,(VALIDADE+1)*1000) end
  paginar(p,s,1)
+ if Q.sessoes[cid]==s then enviarMapa(p,s) end
 end
 local function vender(p,s,indices)
- if p:getStorageValue(ESPERA)>os.time() then msg(p,'Aguarde o intervalo de venda.');Q.sessoes[p:getId()]=nil;enviar(p,'erro');return end
+ local resta=p:getStorageValue(ESPERA)-os.time()
+ if resta>0 then
+  -- A selecao continua valida: basta confirmar de novo depois do intervalo.
+  msg(p,'Aguarde '..resta..' s para vender de novo. Sua selecao foi mantida.')
+  enviar(p,'espera|'..s.token..'|'..resta);return
+ end
  local raiz=obterRaiz(p,s.origem)
  if not raiz or raiz~=s.raiz then msg(p,'O recipiente mudou. Atualize o quadro.');Q.sessoes[p:getId()]=nil;enviar(p,'expirou');return end
  local escolhidos,vistos,cache={}, {},{mercado={}}
@@ -137,7 +179,7 @@ local function vender(p,s,indices)
  for _,e in ipairs(escolhidos) do if e.item:remove() then ouro=ouro+e.valor;n=n+e.qtd end end
  Q.sessoes[p:getId()]=nil
  if n>0 then
-  p:setBankBalance(p:getBankBalance()+ouro);p:setStorageValue(ESPERA,os.time()+60)
+  p:setBankBalance(p:getBankBalance()+ouro);p:setStorageValue(ESPERA,os.time()+INTERVALO)
   local stats=JV_HUNT.sessao and JV_HUNT.sessao[p:getGuid()]
   if stats then stats.venda=(stats.venda or 0)+ouro end
   msg(p,string.format('%d item(ns) vendido(s) por %.0f gold. Itens que nao puderam ser removidos ficaram guardados.',n,ouro))

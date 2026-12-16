@@ -98,6 +98,23 @@ jobs:
           cd /opt/jvbaiak
           sudo docker compose ps >> "$R" 2>&1 || true
           sudo jvbaiak criar-gm robogm Robo12345 "Robo Gm" >> "$R" 2>&1
+          # O Mestre das Classes exige vocacao e level 200 para a Evolucao I.
+          sudo docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_PASSWORD" mariadb -ujvbaiak jvbaiak -e "UPDATE players SET vocation=4, level=200, experience=131360000 WHERE name=\"Robo Gm\""' >> "$R" 2>&1
+          echo "== precos de venda (SD 2268, small health 8704, mana 7620, comida 2696/2681/2690) ==" >> "$R"
+          sudo grep -E "^\s*\[(2268|8704|7620|2696|2681|2690)\]" /opt/jvbaiak/servidor/data/lib/jv_precos_compra.lua >> "$R" 2>&1 || echo "sem precos" >> "$R"
+          echo "== magias de jogador com recarga acima de 2 s ==" >> "$R"
+          sudo python3 - >> "$R" 2>&1 <<'PY' || true
+          import re
+          x = open('/opt/jvbaiak/servidor/data/spells/spells.xml', 'rb').read().decode('latin-1')
+          for m in re.finditer(r'<instant[^>]*>', x):
+              t = m.group(0)
+              g = re.search(r'group="([^"]*)"', t)
+              if not g or g.group(1).lower() not in ('attack', 'healing', 'support'):
+                  continue
+              for k, v in re.findall(r'(cooldown|exhaustion|groupcooldown)="(\d+)"', t):
+                  if int(v) > 2000:
+                      print(re.search(r'words="([^"]*)"', t).group(1), k, v)
+          PY
           echo "== contas de administrador ==" >> "$R"
           sudo docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_PASSWORD" mariadb -ujvbaiak jvbaiak -e "SELECT a.name, a.type, p.name, p.group_id FROM accounts a JOIN players p ON p.account_id=a.id WHERE a.type>=5"' >> "$R" 2>&1
           cd "$GITHUB_WORKSPACE"

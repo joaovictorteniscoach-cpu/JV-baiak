@@ -130,6 +130,7 @@ local function criarJanela()
         if c[3] == 'cura' then R.linhaCura = b end
         if c[3] == 'pocao' then R.linhaPocao = b end
         if c[1]:find('AOL') then R.botaoAol = b end
+        if c[1] == 'Quadro de vendas' then R.botaoQuadro = b end
     end
     JVLayout.terminarJanela(w)
     R.janela = w
@@ -149,7 +150,8 @@ function R.comandos()
     scheduleEvent(function()
         local b, s = R.botaoAol, rootWidget:getSize()
         local r = (b and not b:isDestroyed()) and b:getRect() or {x = 0, y = 0, width = 0, height = 0}
-        g_logger.info(string.format('JV_COMANDOS aberta root=%d,%d aol=%d,%d,%d,%d', s.width, s.height, r.x, r.y, r.width, r.height))
+        local q = (R.botaoQuadro and not R.botaoQuadro:isDestroyed()) and R.botaoQuadro:getRect() or {x = 0, y = 0, width = 0, height = 0}
+        g_logger.info(string.format('JV_COMANDOS aberta root=%d,%d aol=%d,%d,%d,%d quadro=%d,%d,%d,%d', s.width, s.height, r.x, r.y, r.width, r.height, q.x, q.y, q.width, q.height))
     end, 300)
 end
 

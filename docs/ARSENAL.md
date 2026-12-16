@@ -81,11 +81,20 @@ Use `!venderloot add, nome` para incluir um tipo, `!venderloot remover, nome` pa
 
 A lista usa o ID base do item, compartilhado por variantes clássicas e aprimoradas. Ao listar uma família, todas as variantes dela que estiverem no recipiente escolhido podem ser vendidas. Itens vestidos permanecem protegidos mesmo quando o tipo está na lista.
 
-O preço segue esta ordem: preço de venda cadastrado, menor preço de compra em lojas NPC XML, última negociação aceita do mercado, ou 100.000 gold por unidade quando não houver preço cadastrado. Moedas listadas vão para o banco pelo próprio valor. Há intervalo de 60 segundos entre vendas bem-sucedidas.
+O preço segue esta ordem: preço de venda cadastrado, menor preço de compra nas lojas NPC (XML e scripts Lua das lojas, como runas, poções e wands), última negociação aceita do mercado, ou 100.000 gold por unidade quando não houver preço cadastrado. Itens criados por magia (comida do `exevo pan`, runas e flechas conjuradas) que nenhuma loja vende valem o preço do material gasto ou 1 gold, para não gerar dinheiro infinito. Moedas listadas vão para o banco pelo próprio valor. Há intervalo de 10 segundos entre vendas bem-sucedidas.
 
 ## Quadro visual de vendas
 
-No navegador, abra **Comandos → Quadro de vendas**; no PC/Android, use o botão de loja ou o menu do item. Escolha mochila ou depósito e toque nas peças que deseja vender. Cada linha mostra o ícone, o nome, o nível de aprimoramento, a quantidade e o preço. Toque em **Revisar venda** e confira o total antes de confirmar. O quadro é uma seleção individual para essa venda: ele não altera a lista persistente usada pelos botões de venda em lote. Itens equipados não aparecem.
+No navegador, abra **Comandos → Quadro de vendas**; no PC/Android, use o botão de loja ou o menu do item. Escolha mochila ou depósito e toque nas peças que deseja vender. Cada linha mostra o ícone, o nome, o nível de aprimoramento, a quantidade e o preço. Toque em **Revisar venda** e confira o total antes de confirmar.
+
+Atalhos de seleção (valem para todas as páginas):
+
+- **Iguais**, ao lado de cada linha: marca todas as peças iguais àquela (mesmo item, nome, aprimoramento e patamar). Tocar de novo desmarca.
+- **Todos**: marca o loot comum. Moedas, runas, poções, munição, ferramentas (rope, shovel, pick, machete, scythe, fishing rod), peças aprimoradas, armas de Ascensão e raros ficam de fora; marque-os um por um ou com **Iguais** se quiser vender.
+- **Limpar**: desmarca tudo.
+- **Vender tudo**: marca o loot comum e já mostra **Confirmar N por X gp**; um toque confirma.
+
+Depois de vender, o quadro recarrega sozinho. Se faltar tempo do intervalo entre vendas, a seleção continua marcada: espere os segundos indicados e toque em **Confirmar** de novo. O quadro é uma seleção individual para essa venda: ele não altera a lista persistente usada pelos botões de venda em lote. Itens equipados não aparecem.
 
 A cotação usa as mesmas regras de preço da venda por lista e não adiciona um valor extra por aprimoramento. A seleção expira após três minutos; se uma peça mudar, o recipiente for trocado ou o preço mudar, atualize antes de vender. O quadro exibe até 300 itens, prioriza peças aprimoradas quando há mais itens e informa esse limite. Bolsas só aparecem quando estiverem vazias. O servidor valida a identidade e o estado das peças no momento da confirmação.
 

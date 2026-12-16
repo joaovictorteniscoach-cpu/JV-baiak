@@ -20,6 +20,7 @@ RSA_N = int(
 RSA_E = 65537
 VERSAO = 860
 OS_WINDOWS = 2
+OS_OTCLIENT = 10  # CLIENTOS_OTCLIENT_LINUX: o servidor passa a mandar opcodes estendidos
 
 
 def adler32(dados):
@@ -155,7 +156,7 @@ def login(host, conta, senha, porta=7171):
 
 
 class Jogo:
-    def __init__(self, host, porta, conta, senha, personagem, gm=False):
+    def __init__(self, host, porta, conta, senha, personagem, gm=False, sistema=OS_WINDOWS):
         self.chave = nova_chave()
         self.c = Conexao(host, porta, self.chave)
         desafio = self.c.ler_mensagem()  # [tam 2][0x1F][timestamp 4][aleatorio 1]
@@ -165,7 +166,7 @@ class Jogo:
         bloco = (b"\x00" + struct.pack("<4I", *self.chave) + bytes([1 if gm else 0]) + texto(conta)
                  + texto(personagem) + texto(senha) + struct.pack("<IB", ts, aleat))
         bloco += b"\x00" * (128 - len(bloco))
-        self.c.enviar_claro(b"\x0A" + struct.pack("<HH", OS_WINDOWS, VERSAO) + rsa(bloco))
+        self.c.enviar_claro(b"\x0A" + struct.pack("<HH", sistema, VERSAO) + rsa(bloco))
         self.c.cifrado = True
         self.recebidos = []
 
@@ -199,6 +200,9 @@ class Jogo:
 
     def andar(self, direcao):  # 0x65 norte, 0x66 leste, 0x67 sul, 0x68 oeste
         self.c.enviar(bytes([direcao]))
+
+    def opcode(self, numero, texto_):  # opcode estendido do OTClient (0x32)
+        self.c.enviar(b"\x32" + bytes([numero]) + texto(texto_))
 
     def sair(self):
         try:
@@ -384,7 +388,7 @@ def testar(host, conta, senha, gm=False, clonar=True):
         txt = conversa("evoluir")
         etapa("Mestre das Classes oferece a Evolucao I", b"Evolucao I (ataque e defesa 2x)" in txt)
         txt = conversa("sim")
-        if b"precisa de 100.000 gold" in txt:  # sem dinheiro: mochila + 10 crystal coins e tenta de novo
+        if b"precisa de" in txt and b"gold" in txt:  # sem dinheiro: mochila + 10 crystal coins e tenta de novo
             jg.falar("/i 1988")  # backpack (as moedas caem no chao se nao houver espaco)
             jg.receber(2)
             jg.falar("/i 2160, 10")
@@ -403,7 +407,84 @@ def testar(host, conta, senha, gm=False, clonar=True):
     jg.receber(2)
     jg.sair()
     etapa("sair do jogo", True)
+    if gm:
+        time.sleep(2)
+        testar_quadro(destino, p["porta"], conta, senha, p["nome"], etapa)
     return r
+
+
+def opcodes_81(pacotes):
+    """Mensagens do quadro de vendas (opcode estendido 81) dentro dos pacotes recebidos."""
+    achados = []
+    for d in pacotes:
+        i = 0
+        while True:
+            i = d.find(b"\x32\x51", i)
+            if i < 0 or i + 4 > len(d):
+                break
+            (n,) = struct.unpack_from("<H", d, i + 2)
+            s = d[i + 4:i + 4 + n]
+            if len(s) == n and (s.startswith((b"quadro|", b"mapa|", b"espera|")) or s in (b"vendido", b"expirou", b"erro")):
+                achados.append(s.decode("latin-1"))
+                i += 4 + n
+            else:
+                i += 1
+    return achados
+
+
+def testar_quadro(host, porta, conta, senha, nome, etapa):
+    """Quadro de vendas como o OTClient: abre a mochila, confere o mapa (iguais) e vende."""
+    try:
+        jg = Jogo(host, porta, conta, senha, nome, gm=True, sistema=OS_OTCLIENT)
+        # com o OTClient o servidor pode mandar antes o aviso 0x32 0x00 (4 bytes) no mesmo pacote
+        sem_aviso = lambda d: d[4:] if d and d[:2] == b"\x32\x00" else d  # noqa: E731
+        _, d = jg.esperar(lambda d: d and sem_aviso(d)[:1] in (b"\x0a", b"\x14", b"\x16"), 30)
+        d = sem_aviso(d) if d else d
+    except Exception as e:  # noqa: BLE001
+        etapa("quadro de vendas: entrar como OTClient", False, erro=repr(e))
+        return
+    if not (d and d[0] == 0x0A):
+        etapa("quadro de vendas: entrar como OTClient", False, erro=erro_de(d))
+        return
+    jg.receber(3)
+    # mochila primeiro; as espadas enchem as maos e as demais vao para a mochila
+    for cmd in ("/i 1988", "/i 2376", "/i 2376", "/i 2376", "/i 2376"):
+        jg.falar(cmd)
+        jg.receber(1.5)
+
+    def pedir(s, espera=3):
+        antes = len(jg.recebidos)
+        jg.opcode(81, s)
+        jg.receber(espera)
+        return opcodes_81([x for _, x in jg.recebidos[antes:] if x]), b"".join(x for _, x in jg.recebidos[antes:] if x)
+
+    r, _ = pedir("abrir:mochila")
+    quadro = next((x for x in r if x.startswith("quadro|")), None)
+    mapa = next((x for x in r if x.startswith("mapa|")), None)
+    etapa("quadro de vendas abre a mochila (lista + mapa)", bool(quadro and mapa),
+          quadro=(quadro or "")[:90], mapa=(mapa or "")[:120])
+    if not (quadro and mapa):
+        jg.sair()
+        return
+    token = quadro.split("|")[1]
+    entradas = [e.split(",") for e in mapa.split("|", 3)[3].split(";") if e]
+    grupos = {}
+    for i, (_, g, tipo) in enumerate(entradas, 1):
+        if tipo == "0":
+            grupos.setdefault(g, []).append(i)
+    iguais = max(grupos.values(), key=len, default=[])
+    etapa("mapa agrupa as pecas iguais (swords)", len(iguais) >= 2, itens=len(entradas), grupos=len(grupos))
+    if len(iguais) >= 2:
+        r, txt = pedir("vender:%s:%s" % (token, ",".join(map(str, iguais))))
+        etapa("quadro vende todas as pecas iguais marcadas", "vendido" in r and b"vendido(s) por" in txt, resposta=r,
+              mensagem=txt[txt.find(b"[Quadro"):txt.find(b"[Quadro") + 80].decode("latin-1", "replace") if b"[Quadro" in txt else None)
+        r, _ = pedir("abrir:mochila")
+        q2 = next((x for x in r if x.startswith("quadro|")), None)
+        if q2:
+            r, _ = pedir("vender:%s:1" % q2.split("|")[1])
+            etapa("intervalo de 10 s entre vendas mantem a selecao", any(x.startswith("espera|") for x in r), resposta=r)
+    jg.sair()
+    etapa("quadro de vendas: sair", True)
 
 
 if __name__ == "__main__":

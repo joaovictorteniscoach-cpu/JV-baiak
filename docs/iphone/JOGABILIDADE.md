@@ -69,7 +69,7 @@ A correção evita bloquear uma magia automática por 30 segundos após uma falh
 
 A barra do navegador considera como disponíveis as magias que o servidor envia para o personagem, pois a lista de vocações e níveis do cliente moderno pode ser diferente da versão 8.60 do servidor. A indicação visual não substitui as regras do servidor: mana, exaustão e alvo ainda são conferidos ao usar a magia. As camadas cinzas dos atalhos não recebem o toque. A lista é descartada ao trocar de personagem.
 
-Magias comuns de ataque, cura e suporte têm recarga máxima de 3 segundos.
+Magias comuns de ataque, cura e suporte têm recarga máxima de 2 segundos.
 Recargas que já são menores não aumentam. Runas, Vampirismo e magias especiais
 mantêm suas regras próprias. O ajuste roda no servidor e funciona para todos
 os clientes, sem baixar outro cliente.

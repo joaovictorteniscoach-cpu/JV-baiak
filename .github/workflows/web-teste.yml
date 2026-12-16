@@ -21,6 +21,7 @@ on:
       - web/jv_barra.lua
       - web/jv_autoloot.lua
       - web/jv_rapido.lua
+      - web/jv_quadro_vendas.lua
       - web/imagens-mobile/**
       - web/visual/**
       - web/jogar-extra/**

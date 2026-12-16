@@ -36,14 +36,21 @@ class ExaustaoMagias(unittest.TestCase):
 """
         self.xml.write_bytes(antes)
         self.xml.chmod(0o640)
-        esperado = antes.replace(b"'6000'", b"'3000'").replace(b'"5000"', b'"3000"')
+        esperado = antes.replace(b"'6000'", b"'2000'").replace(b'"5000"', b'"2000"')
         for v in (b'4000', b'7000', b'3200'):
-            esperado = esperado.replace(v, b'3000')
+            esperado = esperado.replace(v, b'2000')
         self.assertEqual(mod.limitar(self.data), 3)
         self.assertEqual(self.xml.read_bytes(), esperado)
         self.assertEqual(self.xml.stat().st_mode & 0o777, 0o640)
         self.assertEqual(mod.limitar(self.data), 0)
         self.assertEqual(self.xml.read_bytes(), esperado)
+
+    def test_servidor_ja_ajustado_para_3s_cai_para_2s(self):
+        self.xml.write_bytes(b'<spells><instant group="attack" words="exori" exhaustion="3000" groupcooldown="2000"/>'
+                             b'<instant group="healing" words="exura" exhaustion="1000"/></spells>')
+        self.assertEqual(mod.limitar(self.data), 1)
+        self.assertEqual(self.xml.read_bytes(), b'<spells><instant group="attack" words="exori" exhaustion="2000" groupcooldown="2000"/>'
+                         b'<instant group="healing" words="exura" exhaustion="1000"/></spells>')
 
     def test_xml_invalido_nao_e_substituido(self):
         antes = b'<spells><instant words="teste" group="attack" exhaustion="6000"/></erro>'

@@ -84,6 +84,7 @@ local function dentroDaTela(w)
     local y = math.max(r:getY(), math.min(w:getY(), limite - w:getHeight()))
     w:setPosition({x = x, y = y})
 end
+L.dentroDaTela = dentroDaTela
 
 local function lugarLivre(largura)
     local r = raiz()

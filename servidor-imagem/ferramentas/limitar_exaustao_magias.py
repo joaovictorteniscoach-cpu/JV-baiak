@@ -7,7 +7,7 @@ import sys
 import tempfile
 from xml.parsers import expat
 
-LIMITE_MS = 3000
+LIMITE_MS = 2000
 GRUPOS = {"attack", "healing", "support", "1", "2", "3"}
 RECARGAS = {"cooldown", "exhaustion", "exhaust", "groupcooldown", "secondarygroupcooldown"}
 ATRIBUTO = re.compile(rb"""\s+([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.ASCII)

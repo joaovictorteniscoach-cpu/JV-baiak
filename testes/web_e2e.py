@@ -101,7 +101,7 @@ def main():
                 consoles.append(d)
             if 'JV_TEXTO ' in text:
                 acentos.append(text.split('JV_TEXTO ', 1)[1])
-            if 'JV_COMANDOS ' in text or 'JV_CURA ' in text:
+            if 'JV_COMANDOS ' in text or 'JV_CURA ' in text or 'JV_QUADRO ' in text:
                 comandos.append(text.split('] ')[-1])
             m3 = re.search(r'JV_ITEM (\S+) (\d+),(\d+) orig=(\d+),(\d+)', text)
             if m3:
@@ -305,6 +305,30 @@ def main():
                 # o cliente desenha latin-1: a mensagem tem que chegar em latin-1 (sem letras trocadas)
                 assert all(a.startswith('latin1 ') for a in acentos), ('Acento chegou em UTF-8 (letras trocadas)', acentos)
                 assert any('\u00ea' in a or '\u00e3' in a for a in acentos), ('Sem o acento esperado', acentos)
+            # Quadro de vendas: abre pelo Comandos e confere os botoes novos (Iguais, Vender tudo) dentro da tela
+            mq = [re.search(r'root=(\d+),(\d+) .*quadro=(-?\d+),(-?\d+),(\d+),(\d+)', c) for c in comandos]
+            mq = [x for x in mq if x]
+            if mq and int(mq[-1].group(5)) > 0:
+                rw3, rh3, qx, qy, qw, qh = map(int, mq[-1].groups())
+                pg.touchscreen.tap(box['x'] + (qx + qw / 2) * box['width'] / rw3, box['y'] + (qy + qh / 2) * box['height'] / rh3)
+                aberto = None
+                for _ in range(10):
+                    aberto = next((c for c in reversed(comandos) if 'JV_QUADRO aberta' in c), None)
+                    if aberto: break
+                    pg.wait_for_timeout(500)
+                pg.wait_for_timeout(1500)
+                foto('7m3-quadro-vendas.png')
+                log.write(f"quadro de vendas: {aberto}\n")
+                assert aberto, 'Tocar em Quadro de vendas nao abriu a janela'
+                d = {k: tuple(map(int, v.split(','))) for k, v in re.findall(r'(root|janela|tudo|iguais|fechar)=([0-9,-]+)', aberto)}
+                jx, jy, jw, jh = d['janela']; rw4, rh4 = d['root']
+                assert d['tudo'][2] > 0 and d['tudo'][3] > 0, ('Botao Vender tudo sem tamanho', d)
+                tx, ty, tw, th = d['tudo']
+                assert jx <= tx and tx + tw <= jx + jw and ty + th <= jy + jh, ('Vender tudo fora da janela', d)
+                assert jx >= -2 and jy >= -2 and jx + jw <= rw4 + 2, ('Quadro de vendas saiu da tela', d)
+                fx, fy, fw, fh = d['fechar']
+                pg.touchscreen.tap(box['x'] + (fx + fw / 2) * box['width'] / rw4, box['y'] + (fy + fh / 2) * box['height'] / rh4)
+                pg.wait_for_timeout(800)
             pg.keyboard.press('Control+Shift+F12'); pg.wait_for_timeout(800)
 
         def testar_chat():
