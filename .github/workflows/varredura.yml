@@ -84,6 +84,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Liberar espaco
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+      - name: Repositorios do apt da maquina de teste
+        # A imagem do GitHub traz repositorios de terceiros (ex.: Microsoft) que as vezes
+        # recusam o apt-get update; a VPS real so usa os do Ubuntu.
+        run: |
+          if ! sudo apt-get update -qq; then
+            sudo find /etc/apt/sources.list.d -type f ! -name 'ubuntu.sources' -print -delete
+            sudo apt-get update -qq
+          fi
       - name: Instalar como na VPS (instalar.sh)
         run: |
           F="$RUNNER_TEMP/r/servidor-local"; mkdir -p "$F"
