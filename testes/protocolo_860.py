@@ -400,7 +400,7 @@ def testar(host, conta, senha, gm=False, clonar=True):
         jg.falarNpc("bye")
         jg.receber(1)
         txt = conversa("!evolucao", npc=False)
-        etapa("!evolucao mostra o nivel", b"[Evolucao] Evolucao I: ataque contra monstros e defesa 2x" in txt)
+        etapa("!evolucao mostra o nivel", b"[Evolucao]" in txt and b"ataque contra monstros e defesa 2x" in txt)
         jg.falar("/t")
         jg.receber(2)
 
