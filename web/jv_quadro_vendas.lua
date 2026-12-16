@@ -170,7 +170,7 @@ local function criar()
   local indice=i
   local b=botao(w,'',0,48+(i-1)*37,214,34,function()Q.marcar(indice)end)
   -- texto alinhado a esquerda (depois do icone): o [X] sempre aparece
-  pcall(function()b:setTextAlign(AlignLeft)end);pcall(function()b:setTextOffset({x=34,y=0})end)
+  pcall(function()b:setTextAlign(AlignLeftCenter or AlignLeft)end);pcall(function()b:setTextOffset({x=44,y=0})end)
   local icone=g_ui.createWidget('Item',b);posicao(icone,2,1,30,30)
   pcall(function()icone:setVirtual(true)end);pcall(function()icone:setPhantom(true)end)
   local iguais=botao(w,'Iguais',218,48+(i-1)*37,50,34,function()Q.iguais(indice)end)
