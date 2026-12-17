@@ -3,7 +3,12 @@ from pathlib import Path
 import sys
 
 MUDANCAS = {
-    'events/scripts/monster.lua': [(b'corpse:createLootItem(monsterLoot[i])', b'JV_LOOT_MULTIPLO.gerar(corpse, monsterLoot[i])')],
+    'events/scripts/monster.lua': [
+        (b'corpse:createLootItem(monsterLoot[i])', b'JV_LOOT_MULTIPLO.gerar(corpse, monsterLoot[i])'),
+        # sem dono online (morreu ou saiu na hora do abate) o Baiak original dava erro e perdia o loot
+        (b'if player:getStorageValue(STORAGEVALUE_LOOT_TEMPO) > os.time() then',
+         b'if player and player:getStorageValue(STORAGEVALUE_LOOT_TEMPO) > os.time() then'),
+    ],
     'creaturescripts/scripts/custom/reward/reward.lua': [
         (b'bag:addItem(p[1], p[2])', b'JV_LOOT_MULTIPLO.adicionar(bag, p[1], p[2])'),
         (b'reward:addItem(p[1], p[2])', b'JV_LOOT_MULTIPLO.adicionar(reward, p[1], p[2])'),
