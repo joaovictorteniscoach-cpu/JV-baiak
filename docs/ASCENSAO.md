@@ -23,6 +23,8 @@ O motor base consulta ataques periódicos a cada segundo. O patch 0006 cria uma 
 
 `!evolucao` mostra o título e a maestria. No Mestre das Classes, use `niveis` e `evoluir`.
 
+**Efeito na arma:** com evolução, cada ataque básico em monstro brilha com a cor do nível (I verde, II azul, III roxo, IV dourado, V fogo, VI gelo, VII sombrio, VIII celeste). O Knight solta o giro da própria arma (espada, machado ou clava) e Paladin e magos ganham um projétil extra. No máximo um efeito a cada 0,45 s por jogador; magias não recebem o brilho.
+
 | Classe | I | II | III | IV |
 |---|---|---|---|---|
 | Knight | Cavaleiro Desperto | Guardião de Ferro | Cavaleiro Abissal | Titã da Guerra |
@@ -135,7 +137,9 @@ Os baús dos desafios ficam no salão de hunts, ou use `!desafios` e `!desafios 
 | Caçada Abissal | Groove Perdido; lv 600 e Evo II | 25 Caçadores Abissais | Armadura Abissal (arm 32) e Escudo Abissal (def 56) |
 | Julgamento Celestial | Domínio da Fumaça; lv 1000 e Evo IV | 30 Arautos Celestiais | Armadura Celestial (arm 40) e Escudo Celestial (def 65) |
 
-Os conjuntos são novos e têm nomes e atributos próprios; nesta versão usam desenhos clássicos que já existem no cliente 8.60. As [artes conceituais desses conjuntos](artes/conjuntos-conceito.png) ainda precisam ser convertidas e integradas ao cliente antes de aparecerem no jogo.
+Os conjuntos são itens novos (ids 12661 a 12670 no servidor), com nomes, atributos e **desenho próprio** feito a partir das [artes conceituais](artes/conjuntos-conceito.png): Brasas, Abissal e Celestial vêm direto da arte; Astral e Vazio são variações de cor. Para vestir, o servidor exige o level do desafio (600, 600, 1000, 1600 e 2600). O instalador registra os itens no `items.otb`, `items.xml` e `movements.xml`, e o jogo do navegador e os clientes de PC e Android recebem as figuras no `Tibia.dat`/`Tibia.spr` ao serem montados (ferramenta e figuras em `clientes/visual/itens-novos/`). Quem usa o cliente de PC ou Android antigo precisa baixá-lo de novo no site para ver o desenho.
+
+Além dos desafios, os conjuntos podem ser comprados no NPC **Arsenal Ascensao** (diga `armaduras`), com o mesmo level e evolução do desafio: Brasas 2kk, Abissal 4kk, Celestial 30kk, Astral 120kk e Vazio 480kk. Comprar não marca o desafio como resgatado.
 
 ## Hunts avançadas e baús
 
@@ -150,3 +154,9 @@ Dois baús adicionais no salão concedem conjuntos de armadura e escudo da class
 Equipamentos com patamar de Ascensão ou aprimoramento concedem retorno de vida ao causar dano efetivo em monstros não invocados. Usa-se o maior patamar equipado, sem somar várias peças: +1 0,25%, +2 0,5%, +3 0,75%, +4 1%, +5 1,5%, +6 2%, +7 2,5% e +8 3%. Peça marcada como rara, mas sem patamar, concede 0,25%. A magia Vampirismo existente pode somar 10%, com recuperação total limitada a 10% da vida máxima por golpe. PvP, dano ambiental e monstros invocados não geram retorno. Valores fracionários abaixo de 1 ponto são arredondados para baixo.
 
 O treino automático nas salas de trainers dá 1,5× as tentativas de skill e o progresso de magic level que dava antes, alternando frações entre ciclos. Ganhos vindos de ataques manuais e outras fontes mantêm suas regras próprias.
+
+## Bots de teste
+
+Quatro personagens (Bot Cavaleiro, Bot Paladino, Bot Feiticeiro e Bot Druida) upam sozinhos para medir o desenvolvimento do jogo. O cérebro fica no servidor (`data/scripts/custom/jv_bots.lua`) e só vale para personagens marcados pelo instalador (storage 79900, gravada direto no banco). Eles escolhem a hunt da Guia Lia pelo level (com 25% de folga; depois as de Ascensão), atacam o monstro mais perto, usam a cura, as poções e as magias automáticas de qualquer jogador, voltam ao templo com pouca vida, vendem o loot comum a cada 5 minutos e compram a próxima evolução com as regras do Mestre das Classes. Paladino recebe throwing stars de graça. Duas mortes na mesma hunt em 30 minutos fazem o bot só voltar lá com 50 levels a mais.
+
+Na VPS, o serviço `jvbaiak-bots` mantém as conexões (`servidor-imagem/ferramentas/jv_bots_cliente.py`). Ele segue o arquivo `servidor-imagem/bots.txt` do GitHub (primeira linha `ligado` ou `desligado`, conferido a cada 5 minutos). O progresso fica na tabela `jv_bots_historico` e aparece no site em `/bots` (e `/bots.json`). Comandos: `sudo jvbaiak bots status|ligar|desligar`. As contas `jvbot...` e o nome "Bot" ficam reservados no site.

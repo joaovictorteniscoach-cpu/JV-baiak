@@ -439,6 +439,87 @@ cmd_config() {
 	case "$r" in s | S) reinicia_servidor ;; *) echo "Ok. Aplique depois com: jvbaiak reiniciar servidor" ;; esac
 }
 
+# ------------------------------------------------------------------ bots de teste
+# Quatro personagens (um por vocacao) que upam sozinhos para medir o desenvolvimento.
+# O cerebro fica no servidor (jv_bots.lua); aqui so as contas, a senha e o servico.
+BOTS_CONTAS="$BASE/.bots"
+BOTS_EMAIL="bots@jvbaiak.local"
+bots_lista() {
+	cat <<-'EOF'
+		jvbot1;Bot Cavaleiro;4
+		jvbot2;Bot Paladino;3
+		jvbot3;Bot Feiticeiro;1
+		jvbot4;Bot Druida;2
+	EOF
+}
+bots_criar() {
+	local conta nome voc senha linhas=""
+	while IFS=';' read -r conta nome voc; do
+		[ -n "$conta" ] || continue
+		senha="$(awk -F';' -v c="$conta" '$1 == c {print $2}' "$BOTS_CONTAS" 2>/dev/null || true)"
+		[ -n "$senha" ] || senha="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 20 || true)"
+		linhas+="$conta;$senha;$nome"$'\n'
+		# so mexe em conta criada aqui (marcada pelo e-mail); nunca toma personagem de jogador
+		sql <<-SQL
+			INSERT INTO accounts (name, password, type, premdays, email, creation)
+			  VALUES ('$(esc "$conta")', '$(sha1 "$senha")', 1, 0, '$BOTS_EMAIL', UNIX_TIMESTAMP())
+			  ON DUPLICATE KEY UPDATE password = IF(email = '$BOTS_EMAIL', VALUES(password), password);
+			SET @conta = (SELECT id FROM accounts WHERE name = '$(esc "$conta")' AND email = '$BOTS_EMAIL');
+			INSERT IGNORE INTO players (name, group_id, account_id, level, vocation, health, healthmax, experience,
+			  lookbody, lookfeet, lookhead, looklegs, looktype, mana, manamax, town_id, conditions, cap, sex)
+			  SELECT '$(esc "$nome")', 1, @conta, 8, $voc, 185, 185, 4200, 68, 76, 78, 58, 128, 35, 35, 1, '', 470, 1
+			  FROM DUAL WHERE @conta IS NOT NULL;
+			SET @jog = (SELECT id FROM players WHERE name = '$(esc "$nome")' AND account_id = @conta);
+			INSERT INTO player_storage (player_id, \`key\`, value) SELECT @jog, 79900, 1 FROM DUAL WHERE @jog IS NOT NULL
+			  ON DUPLICATE KEY UPDATE value = 1;
+		SQL
+	done < <(bots_lista)
+	install -m 600 /dev/null "$BOTS_CONTAS"
+	printf '%s' "$linhas" > "$BOTS_CONTAS"
+}
+
+bots_servico() {
+	cat > /etc/systemd/system/jvbaiak-bots.service <<-EOF
+		[Unit]
+		Description=JV Baiak: bots de teste (conexoes; o cerebro roda no servidor)
+		After=docker.service network-online.target
+		Wants=network-online.target
+
+		[Service]
+		ExecStart=/usr/bin/python3 $BASE/servidor-imagem/ferramentas/jv_bots_cliente.py --contas $BOTS_CONTAS --host 127.0.0.1 --controle $BASE/servidor-imagem/bots.txt
+		Restart=always
+		RestartSec=30
+		Nice=10
+
+		[Install]
+		WantedBy=multi-user.target
+	EOF
+	systemctl daemon-reload
+}
+
+cmd_bots() { # instalar | ligar | desligar | status
+	case "${1:-status}" in
+		instalar)
+			# Chamado pelo instalador: contas, servico e estado do servidor-imagem/bots.txt
+			bots_criar
+			bots_servico
+			systemctl enable jvbaiak-bots >/dev/null 2>&1 || true
+			systemctl restart jvbaiak-bots
+			info "Bots prontos: $(cut -d';' -f3 "$BOTS_CONTAS" | paste -sd, -). Ligam/desligam por servidor-imagem/bots.txt."
+			;;
+		ligar) bots_criar; bots_servico; systemctl enable --now jvbaiak-bots; info "Servico dos bots ligado (seguem o servidor-imagem/bots.txt)." ;;
+		desligar) systemctl disable --now jvbaiak-bots 2>/dev/null || true; info "Bots desligados." ;;
+		status)
+			systemctl status jvbaiak-bots --no-pager 2>/dev/null | sed -n 1,4p || true
+			journalctl -u jvbaiak-bots -n 15 --no-pager 2>/dev/null || true
+			sql -e "SELECT p.name, p.level, IFNULL(e.value, 0) AS evolucao, p.balance FROM players p
+			        JOIN player_storage b ON b.player_id = p.id AND b.\`key\` = 79900 AND b.value = 1
+			        LEFT JOIN player_storage e ON e.player_id = p.id AND e.\`key\` = 79500" </dev/null || true
+			;;
+		*) falha "uso: jvbaiak bots [status|ligar|desligar]" ;;
+	esac
+}
+
 cmd_ajuda() {
 	cat <<-EOF
 		JV Baiak - comandos (rode como root):
@@ -462,6 +543,7 @@ cmd_ajuda() {
 		  jvbaiak atualizar-ip              aponta o dominio DuckDNS para o IP atual
 		  jvbaiak atualizar                 backup + instala a versao nova do GitHub (site, scripts)
 		  jvbaiak google                    liga o "Entrar com Google" no site (pede ID e chave)
+		  jvbaiak bots [status|ligar|desligar] 4 bots de teste que upam sozinhos (progresso no site em /bots)
 	EOF
 }
 
@@ -492,6 +574,7 @@ case "$acao" in
 	atualizar-ip) cmd_atualizar_ip "$@" ;;
 	atualizar | update) cmd_atualizar ;;
 	google) cmd_google "$@" ;;
+	bots) cmd_bots "$@" ;;
 	ajuda | help | -h | --help) cmd_ajuda ;;
 	*) cmd_ajuda; exit 1 ;;
 esac

@@ -110,7 +110,7 @@ function aplicar.onThink()
 end
 aplicar:interval(1000); aplicar:register()
 local sair = CreatureEvent('JVEvolucaoSair')
-function sair.onLogout(player) E.aplicados[player:getId()] = nil; return true end
+function sair.onLogout(player) E.aplicados[player:getId()] = nil; E.ultimoEfeito[player:getId()] = nil; return true end
 sair:register()
 
 -- quem bateu: o jogador, ou o dono da invocacao
@@ -133,6 +133,51 @@ function E.escalaNivel(player)
     return 1 + math.min(4100, math.max(0, player:getLevel()-100))/4100
 end
 
+-- Efeito na arma: o ataque basico de quem tem evolucao brilha com a cor do nivel.
+-- Knight solta o giro da propria arma (espada, machado ou clava); Paladin e magos
+-- ganham um projetil extra. Limite de um efeito a cada 450 ms por jogador.
+E.EFEITOS = {
+	{nome = 'verde',    alvo = CONST_ME_MAGIC_GREEN,  tiro = CONST_ANI_SMALLEARTH},
+	{nome = 'azul',     alvo = CONST_ME_ENERGYHIT,    tiro = CONST_ANI_ENERGY},
+	{nome = 'roxo',     alvo = CONST_ME_PURPLEENERGY, tiro = CONST_ANI_DEATH},
+	{nome = 'dourado',  alvo = CONST_ME_HOLYDAMAGE,   tiro = CONST_ANI_SMALLHOLY},
+	{nome = 'fogo',     alvo = CONST_ME_FIREATTACK,   tiro = CONST_ANI_FIRE},
+	{nome = 'gelo',     alvo = CONST_ME_ICEATTACK,    tiro = CONST_ANI_SMALLICE},
+	{nome = 'sombrio',  alvo = CONST_ME_MORTAREA,     tiro = CONST_ANI_SUDDENDEATH},
+	{nome = 'celeste',  alvo = CONST_ME_HOLYAREA,     tiro = CONST_ANI_HOLY},
+}
+local GIRO = {}
+for arma, giro in pairs({sword = 'WHIRLWINDSWORD', axe = 'WHIRLWINDAXE', club = 'WHIRLWINDCLUB'}) do
+	local tipo = _G['WEAPON_' .. arma:upper()]
+	if tipo then GIRO[tipo] = _G['CONST_ANI_' .. giro] end
+end
+E.ultimoEfeito = {}
+local function agoraMs() return os.mtime and os.mtime() or os.time() * 1000 end
+function E.efeito(player, alvo, origin)
+	if origin ~= ORIGIN_MELEE and origin ~= ORIGIN_RANGED and (ORIGIN_WAND == nil or origin ~= ORIGIN_WAND) then return end
+	local n = E.nivel(player)
+	local fx = n > 0 and E.EFEITOS[math.min(n, #E.EFEITOS)]
+	if not fx then return end
+	local agora, id = agoraMs(), player:getId()
+	if agora - (E.ultimoEfeito[id] or 0) < 450 then return end
+	E.ultimoEfeito[id] = agora
+	local de, para = player:getPosition(), alvo:getPosition()
+	local tiro = fx.tiro
+	if player:getVocation():getClientId() == 1 then
+		for _, slot in ipairs({CONST_SLOT_LEFT, CONST_SLOT_RIGHT}) do
+			local item = player:getSlotItem(slot)
+			local giro = item and GIRO[ItemType(item:getId()):getWeaponType()]
+			if giro then tiro = giro break end
+		end
+	end
+	if tiro and de.z == para.z then de:sendDistanceEffect(para, tiro) end
+	if fx.alvo then para:sendMagicEffect(fx.alvo) end
+end
+function E.nomeEfeito(player)
+	local n = E.nivel(player)
+	return n > 0 and E.EFEITOS[math.min(n, #E.EFEITOS)].nome or nil
+end
+
 -- ataque: ligado no monstro
 local dano = CreatureEvent("JVEvolucaoDano")
 function dano.onHealthChange(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
@@ -143,6 +188,7 @@ function dano.onHealthChange(creature, attacker, primaryDamage, primaryType, sec
 	if not player then return primaryDamage, primaryType, secondaryDamage, secondaryType end
 	local m = E.ataque(player,origin)
 	if m==0 then return 0,primaryType,0,secondaryType end
+	if attacker == player and primaryDamage ~= 0 then E.efeito(player, creature, origin) end
 	-- A resistencia e individual: a vida real e a barra do monstro continuam
 	-- compartilhadas; cada jogador enfrenta uma vida efetiva proporcional ao nivel.
 	local mestre=creature:getMaster()
@@ -226,7 +272,7 @@ function comando.onSay(player, words, param)
 	if n == 0 then
 		texto = "[Evolucao] Voce ainda nao tem evolucao de classe. Fale com o Mestre das Classes no templo de Thunder City (a partir do level 200)."
 	else
-		texto = string.format("[Evolucao] %s: ataque contra monstros e defesa %dx.", E.nome(player), MULT[n])
+		texto = string.format("[Evolucao] %s: ataque contra monstros e defesa %dx. Arma com brilho %s.", E.nome(player), MULT[n], E.nomeEfeito(player))
 		if n < #MULT then
 			texto = texto .. string.format(" Proxima: %s (%dx) no Mestre das Classes (diga niveis).", NOMES[n + 1], MULT[n + 1])
 		end

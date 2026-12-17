@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import char %}
+{% block titulo %}Bots de teste — {{ nome_servidor }}{% endblock %}
+{% block conteudo %}
+<h1>Bots de teste</h1>
+<p class="suave">Quatro personagens, um de cada vocação, que caçam sozinhos para medir o desenvolvimento do jogo: hunts da Guia Lia e de Ascensão, cura, poções e magias automáticas, venda do loot e compra das evoluções com as mesmas regras dos jogadores. Atualiza a cada 5 minutos.</p>
+{% if bots %}
+<table class="tabela">
+  <thead><tr><th>Bot</th><th>Level</th><th>Evolução</th><th>Skill / ML</th><th>Banco</th><th>Abates</th><th>Mortes</th></tr></thead>
+  <tbody>
+  {% for b in bots %}
+    <tr>
+      <td>{{ char(b.nome) }}<br><span class="suave">{{ b.vocacao }} · {{ 'online' if b.online else 'offline' }}</span></td>
+      <td>{{ b.level }}</td>
+      <td>{{ b.evolucao or '—' }}</td>
+      <td>{% if b.vocacao in ('Knight', 'Elite Knight') %}{{ b.melee }}{% elif b.vocacao in ('Paladin', 'Royal Paladin') %}{{ b.distancia }}{% else %}ML {{ b.maglevel }}{% endif %}</td>
+      <td>{{ b.banco|milhar }}</td>
+      <td>{{ b.abates|milhar }}</td>
+      <td>{{ b.mortes }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="suave">Os bots ainda não foram criados neste servidor.</p>
+{% endif %}
+{% if grafico %}
+<h2>Level ao longo do tempo ({{ '%.1f'|format(grafico.horas) }} h)</h2>
+<svg viewBox="0 0 {{ grafico.largura }} {{ grafico.altura }}" width="100%" role="img" aria-label="Level dos bots ao longo do tempo">
+  <line x1="40" y1="{{ grafico.altura - 20 }}" x2="{{ grafico.largura - 10 }}" y2="{{ grafico.altura - 20 }}" stroke="currentColor" stroke-opacity=".3"/>
+  <text x="2" y="24" font-size="11" fill="currentColor">{{ grafico.lmax }}</text>
+  <text x="2" y="{{ grafico.altura - 22 }}" font-size="11" fill="currentColor">0</text>
+  {% for l in grafico.linhas %}<polyline fill="none" stroke="{{ l.cor }}" stroke-width="2" points="{{ l.pontos }}"/>{% endfor %}
+</svg>
+<p>{% for l in grafico.linhas %}<svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" fill="{{ l.cor }}"/></svg> {{ l.nome }} (lv {{ l.ultimo }}) &nbsp; {% endfor %}</p>
+{% endif %}
+{% if eventos %}
+<h2>Últimos acontecimentos</h2>
+<table class="tabela">
+  <tbody>{% for e in eventos %}<tr><td>{{ e.quando|ha }}</td><td>{{ e.nome }} (lv {{ e.level }})</td><td>{{ e.evento }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endif %}
+{% endblock %}

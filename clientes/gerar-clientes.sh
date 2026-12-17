@@ -94,7 +94,10 @@ for item in data modules layouts mods LICENSE otclient_dx.exe otclient_gl.exe \
 	cp -a "$CACHE/otclientv8/$item" "$CLI/"
 done
 mkdir -p "$CLI/data/things/$VERSAO_CLIENTE"
-cp "$CACHE/sprites860/Tibia.dat" "$CACHE/sprites860/Tibia.spr" "$CLI/data/things/$VERSAO_CLIENTE/"
+# Itens novos do JV Baiak (armaduras e escudos com desenho proprio) no final do Tibia.dat/spr
+python3 /opt/jv/itens-novos/itens_novos.py cliente "$CACHE/sprites860/Tibia.dat" "$CACHE/sprites860/Tibia.spr" \
+	"$CLI/data/things/$VERSAO_CLIENTE/Tibia.dat" "$CLI/data/things/$VERSAO_CLIENTE/Tibia.spr" >/dev/null \
+	|| falha "nao consegui acrescentar os itens novos ao Tibia.dat/spr"
 
 # Cara do JV Baiak: fundo do dragao (o mesmo do site e do jogo no navegador),
 # tudo em portugues desde a primeira vez e o nome do servidor no canto da tela.

@@ -2,7 +2,7 @@
 FROM eclipse-temurin:21-jre
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates curl git zip unzip \
+ && apt-get install -y --no-install-recommends ca-certificates curl git zip unzip python3 \
  && rm -rf /var/lib/apt/lists/*
 
 # Assinador de APK (zipalign + assinatura v1/v2/v3), versao fixa e conferida.

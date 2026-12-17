@@ -371,6 +371,13 @@ main() {
 	PRECOS_COMPRA="$(python3 "$BASE/servidor-imagem/ferramentas/gerar_precos_compra.py" "$SRV/data")" \
 		|| falha "nao consegui gerar os precos de compra dos NPCs"
 	if [ "$PRECOS_COMPRA" -gt 0 ]; then REINICIAR_SERVIDOR=1; fi
+	# Armaduras e escudos novos (desenho proprio): items.otb, items.xml e level para vestir.
+	ITENS_NOVOS="$(python3 "$BASE/clientes/visual/itens-novos/itens_novos.py" servidor "$SRV/data")" \
+		|| falha "nao consegui registrar as armaduras e escudos novos"
+	if [ "$ITENS_NOVOS" -gt 0 ]; then
+		REINICIAR_SERVIDOR=1
+		ok "armaduras e escudos novos registrados (o jogo do navegador e os clientes trazem o desenho)"
+	fi
 	if ! grep -qx 'pocoes-infinitas-v1' "$AJUSTES"; then
 		lua_define removeChargesFromPotions false
 		echo 'pocoes-infinitas-v1' >> "$AJUSTES"
@@ -728,6 +735,12 @@ main() {
 			echo "aviso: nao consegui criar as contas de administrador agora (rode: sudo jvbaiak admins-kit)"
 		fi
 	fi
+
+	# ------------------------------------------------------- bots de teste
+	# Quatro personagens que upam sozinhos (cerebro em jv_bots.lua). Seguem o
+	# servidor-imagem/bots.txt do GitHub: "ligado" ou "desligado". Progresso: site /bots.
+	etapa "Bots de teste (seguem servidor-imagem/bots.txt)"
+	"$BASE/jvbaiak" bots instalar </dev/null || cor "1;35" "   Aviso: os bots nao foram preparados agora. Rode depois: jvbaiak bots ligar"
 
 	# --------------------------------------------------------------- clientes
 	etapa "Gerando os clientes Windows e Android"

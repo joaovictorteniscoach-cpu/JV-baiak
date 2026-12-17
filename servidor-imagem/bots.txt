@@ -1,0 +1,4 @@
+ligado
+# Bots de teste do JV Baiak (4 personagens que upam sozinhos).
+# Primeira linha: "ligado" ou "desligado". A VPS confere este arquivo a cada 5 minutos.
+# Progresso no site: /bots

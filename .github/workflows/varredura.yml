@@ -139,6 +139,25 @@ jobs:
           fi
           rm -f "$F"/site/*.apk "$F"/site/*.zip
           cd /opt/jvbaiak
+          # Bots de teste: os 4 entram sozinhos e gravam o progresso (jv_bots.lua + jvbaiak-bots)
+          q() { sudo docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_PASSWORD" mariadb -ujvbaiak jvbaiak --batch --skip-column-names -e "$1"' sh "$1"; }
+          for i in $(seq 1 40); do
+            on="$(q "SELECT COUNT(*) FROM players_online o JOIN player_storage b ON b.player_id=o.player_id AND b.\`key\`=79900 AND b.value=1" 2>/dev/null || echo 0)"
+            h="$(q "SELECT COUNT(DISTINCT nome) FROM jv_bots_historico" 2>/dev/null || echo 0)"
+            [ "${on:-0}" -ge 4 ] && [ "${h:-0}" -ge 4 ] && break
+            sleep 15
+          done
+          sleep 120  # deixa cacar um pouco antes de medir
+          sudo systemctl is-active jvbaiak-bots > "$F/bots.txt" 2>&1 || true
+          q "SELECT p.name, p.level, p.experience, IFNULL(e.value,0) FROM players p JOIN player_storage b ON b.player_id=p.id AND b.\`key\`=79900 AND b.value=1 LEFT JOIN player_storage e ON e.player_id=p.id AND e.\`key\`=79500" >> "$F/bots.txt" 2>&1 || true
+          q "SELECT FROM_UNIXTIME(quando), nome, level, hunt, abates, mortes, evento FROM jv_bots_historico ORDER BY id" >> "$F/bots.txt" 2>&1 || true
+          sudo journalctl -u jvbaiak-bots -n 40 --no-pager >> "$F/bots.txt" 2>&1 || true
+          curl -fsS http://127.0.0.1/bots.json > "$F/bots.json" 2>&1 || true
+          on="$(q "SELECT COUNT(*) FROM players_online o JOIN player_storage b ON b.player_id=o.player_id AND b.\`key\`=79900 AND b.value=1" 2>/dev/null || echo 0)"
+          if [ "${on:-0}" -ge 4 ]; then echo "OK    4 bots online ($on)" >> "$R"; else echo "FALHA bots online: ${on:-0} de 4" >> "$R"; fi
+          sub="$(q "SELECT COUNT(*) FROM players p JOIN player_storage b ON b.player_id=p.id AND b.\`key\`=79900 AND b.value=1 WHERE p.level > 8" 2>/dev/null || echo 0)"
+          if [ "${sub:-0}" -ge 1 ]; then echo "OK    bots upando ($sub de 4 acima do level 8)" >> "$R"; else echo "FALHA nenhum bot subiu de level" >> "$R"; fi
+          if grep -q '"nome": "Bot' "$F/bots.json" 2>/dev/null || grep -q '"nome":"Bot' "$F/bots.json" 2>/dev/null; then echo "OK    site /bots.json mostra os bots" >> "$R"; else echo "FALHA site /bots.json sem os bots" >> "$R"; fi
           sudo docker compose logs --no-color servidor > "$F/log-servidor.txt" 2>&1 || true
           sudo docker compose logs --no-color portal > "$F/log-site.txt" 2>&1 || true
           grep -inE "error|erro|warning|aviso|failed|nil value|attempt to" "$F/log-servidor.txt" | grep -viE "errors = 0" | head -n 200 > "$F/log-servidor-problemas.txt" || true

@@ -41,6 +41,7 @@ CREATE TABLE guild_wars (id INTEGER PRIMARY KEY, guild1 INT, guild2 INT, name1 T
 CREATE TABLE houses (id INTEGER PRIMARY KEY, owner INT DEFAULT 0, paid INT, warnings INT, name TEXT, rent INT,
   town_id INT, bid INT, bid_end INT, last_bid INT, highest_bidder INT, size INT, beds INT);
 CREATE TABLE server_config (config TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE player_storage (player_id INT, `key` INT, value INT, PRIMARY KEY (player_id, `key`));
 """
 
 # Arquivos do jogo de mentira (o portal le rates e eventos deles)
@@ -240,9 +241,48 @@ class TestePortal(unittest.TestCase):
         con.commit()
         con.close()
 
+    def test_bots(self):
+        self.sql_exec("ALTER TABLE players ADD COLUMN balance INT NOT NULL DEFAULT 0")
+        self.sql_exec("INSERT INTO accounts (name, password, email) VALUES ('jvbot1', 'x', 'bots@jvbaiak.local')")
+        self.sql_exec("INSERT INTO players (name, account_id, level, vocation, conditions, balance, skill_sword) "
+                      "VALUES ('Bot Cavaleiro', 1, 312, 4, '', 250000, 88)")
+        self.sql_exec("INSERT INTO players (name, account_id, level, vocation, conditions) VALUES ('Joao', 1, 500, 4, '')")
+        for k, v in ((79900, 1), (79500, 1), (79901, 2), (79902, 1500)):
+            self.sql_exec("INSERT INTO player_storage VALUES (1, ?, ?)", (k, v))
+        self.sql_exec("INSERT INTO players_online VALUES (1)")
+        self.sql_exec("CREATE TABLE jv_bots_historico (id INTEGER PRIMARY KEY, quando INT, nome TEXT, level INT, "
+                      "experiencia INT, evolucao INT, banco INT, mortes INT, abates INT, hunt TEXT, skill INT, "
+                      "maglevel INT, evento TEXT DEFAULT '')")
+        agora = int(time.time())
+        for i, lv in enumerate((8, 120, 312)):
+            self.sql_exec("INSERT INTO jv_bots_historico (quando, nome, level, experiencia, evolucao, banco, mortes, abates,"
+                          " hunt, skill, maglevel, evento) VALUES (?, 'Bot Cavaleiro', ?, 0, ?, 0, 0, 0, 'Dragon', 80, 2, ?)",
+                          (agora - 3600 + i * 1800, lv, 1 if lv > 300 else 0, 'Comprou a Evolucao 1' if lv > 300 else ''))
+        dados = self.c.get("/bots.json").get_json()
+        self.assertEqual([b["nome"] for b in dados["bots"]], ["Bot Cavaleiro"])
+        b = dados["bots"][0]
+        self.assertEqual((b["level"], b["evolucao"], b["mortes"], b["abates"], b["melee"], b["online"]), (312, 1, 2, 1500, 88, True))
+        self.assertEqual(len(dados["historico"]), 3)
+        html = self.c.get("/bots").get_data(as_text=True)
+        for trecho in ("Bot Cavaleiro", "250.000", "polyline", "Comprou a Evolucao 1", "lv 312"):
+            self.assertIn(trecho, html)
+        self.assertNotIn("Joao", html)
+
+    def test_contas_e_nomes_de_bot_reservados(self):
+        self.assertIn("reservado", self.criar(conta="jvbot9").get_data(as_text=True))
+        self.assertIn("nao e permitido", self.criar(conta="joao77", personagem="Bot Joao").get_data(as_text=True))
+
+    def sql_exec(self, q, p=()):
+        con = sqlite3.connect(self.arq)
+        try:
+            con.execute(q, p)
+            con.commit()
+        finally:
+            con.close()
+
     def test_paginas_novas_abrem(self):
         self.popular()
-        for caminho in ("/online", "/personagem", "/mortes", "/guilds", "/guild/1", "/casas", "/casas?cidade=2",
+        for caminho in ("/online", "/personagem", "/mortes", "/guilds", "/guild/1", "/casas", "/casas?cidade=2", "/bots",
                         "/servidor", "/conta", "/ranking?voc=knight", "/ranking?voc=xx&tipo=sword"):
             r = self.c.get(caminho)
             self.assertEqual(r.status_code, 200, caminho)

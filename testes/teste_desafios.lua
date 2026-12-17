@@ -73,4 +73,21 @@ local terceiro=D.quests[3];JV_ASCENSAO.monstros[terceiro.monstro]={tier=4,chance
 local criatura={getName=function()return terceiro.monstro end,getMaster=function()end,getPosition=function()return a.localidade end}
 T.eventos.JVAscensaoMorte.onDeath(criatura,nil,a,a)
 assert(a:getStorageValue(terceiro.progresso)==1 and b:getStorageValue(terceiro.progresso)==1,'abate em dupla nao creditou os dois')
-print('OK: desafios independentes, creditos, itens, mochila cheia e resgate unico')
+-- Itens com desenho proprio (12661-12670) e compra no NPC Arsenal com level, evolucao e gold.
+for i,q2 in ipairs(D.quests) do
+ assert(q2.armadura.id==12659+2*i and q2.escudo.id==12660+2*i,'id do item novo errado no desafio '..i)
+ assert(q2.preco and q2.preco>0)
+end
+local comprador=T.player();comprador.nivel=599;comprador.dados[T.P.storage]=2;comprador.money=1000000;comprador.banco=1500000
+function comprador:addItemEx(item)self.entrega=item;return 0 end
+local ok,msg=D.comprar(comprador,1);assert(not ok and msg:find('level 600'))
+comprador.nivel=600;comprador.dados[T.P.storage]=1
+ok,msg=D.comprar(comprador,1);assert(not ok and msg:find('Evolucao 2'))
+comprador.dados[T.P.storage]=2;comprador.banco=500000
+ok,msg=D.comprar(comprador,1);assert(not ok and msg:find('2000000') and not comprador.entrega)
+comprador.banco=1500000
+ok,msg=D.comprar(comprador,1);assert(ok,msg)
+assert(comprador.money==0 and comprador.banco==500000,'pagamento mochila + banco')
+assert(comprador.entrega.items[1].id==12661 and comprador.entrega.items[2].id==12662)
+assert(comprador:getStorageValue(D.quests[1].resgatado)~=1,'compra nao pode marcar o desafio')
+print('OK: desafios independentes, creditos, itens, mochila cheia, resgate unico e compra no Arsenal')

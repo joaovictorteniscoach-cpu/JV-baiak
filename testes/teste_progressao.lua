@@ -14,6 +14,10 @@ CONDITION_PARAM_SUBID,CONDITION_PARAM_TICKS,CONDITION_PARAM_SPEED=3,4,5
 ITEM_ATTRIBUTE_ATTACK,ITEM_ATTRIBUTE_DEFENSE,ITEM_ATTRIBUTE_ARMOR,ITEM_ATTRIBUTE_DESCRIPTION=6,7,8,9
 COMBAT_HEALING=128;MESSAGE_STATUS_CONSOLE_BLUE=1;MESSAGE_EVENT_ADVANCE=2
 WEAPON_WAND,WEAPON_DISTANCE=7,4
+WEAPON_SWORD,WEAPON_AXE,WEAPON_CLUB=1,2,3
+CONST_ANI_WHIRLWINDSWORD,CONST_ANI_WHIRLWINDAXE,CONST_ANI_WHIRLWINDCLUB=25,26,27;GIRO_ESPADA=25
+ORIGIN_NONE,ORIGIN_SPELL,ORIGIN_MELEE,ORIGIN_RANGED=0,2,3,4
+CONST_ME_ENERGYHIT,CONST_ME_MAGIC_GREEN=12,15;CONST_ANI_ENERGY=5
 CONST_ME_MAGIC_RED,CONST_ME_FIREWORK_YELLOW,CONST_ME_TELEPORT,CONST_ME_POFF=1,2,3,4
 TILESTATE_BLOCKSOLID,TILESTATE_BLOCKPATH=1,2
 RETURNVALUE_NOERROR=0
@@ -94,7 +98,29 @@ p.nivel=1000
 assert(eventos.JVEvolucaoDano.onHealthChange(monstro,p,1000,COMBAT_HEALING,0,2,0)==1000)
 assert(eventos.JVEvolucaoDano.onHealthChange(player(),p,1000,1,0,2,0)==1000,'bonus PvE vazou ao PvP')
 assert(eventos.JVEvolucaoDefesa.onHealthChange(p,nil,1000,1,0,2,0)==100)
-print('OK: 4 classes, ambos sexos, bonus sem acumular, reconexao, maestria e PvP')
+-- Efeito na arma: so no ataque basico do proprio jogador, com cor do nivel e limite de frequencia.
+do
+ local efeitos,tiros={},{}
+ local function pos(x,y,z)return{x=x,y=y,z=z,sendMagicEffect=function(s,e)efeitos[#efeitos+1]=e end,sendDistanceEffect=function(s,d,e)tiros[#tiros+1]=e end}end
+ local alvo={isMonster=function()return true end,getMaster=function()end,getPosition=function()return pos(992,1210,7)end}
+ local k=player(1);k.localidade=pos(991,1210,7);k.dados[P.storage]=2;k.guid=77
+ local espada=item(2400);k.inventario[CONST_SLOT_LEFT]=espada
+ local antigo=os.mtime;local relogio=1000;os.mtime=function()return relogio end
+ eventos.JVEvolucaoDano.onHealthChange(alvo,k,100,1,0,2,ORIGIN_MELEE)
+ assert(efeitos[1]==E.EFEITOS[2].alvo and tiros[1]==GIRO_ESPADA,'efeito azul com giro da espada')
+ eventos.JVEvolucaoDano.onHealthChange(alvo,k,100,1,0,2,ORIGIN_MELEE)
+ assert(#efeitos==1,'efeito sem limite de frequencia')
+ relogio=1500;eventos.JVEvolucaoDano.onHealthChange(alvo,k,100,1,0,2,ORIGIN_SPELL)
+ assert(#efeitos==1,'magia tambem ganhou o efeito da arma')
+ eventos.JVEvolucaoDano.onHealthChange(alvo,k,100,1,0,2,ORIGIN_MELEE)
+ assert(#efeitos==2,'segundo golpe depois do intervalo sem efeito')
+ local sem=player(1);sem.localidade=pos(991,1210,7);sem.guid=78
+ eventos.JVEvolucaoDano.onHealthChange(alvo,sem,100,1,0,2,ORIGIN_MELEE)
+ assert(#efeitos==2,'sem evolucao nao tem efeito')
+ os.mtime=antigo
+ comandos['!evolucao'].onSay(k,'!evolucao','');assert(k.msg:find('brilho azul'),'!evolucao sem o brilho')
+end
+print('OK: 4 classes, ambos sexos, bonus sem acumular, reconexao, maestria, PvP e efeito na arma')
 
 -- Mapa em memoria: criar somente em coordenadas livres, nunca substituir o mapa.
 local tiles,monstros={},{}

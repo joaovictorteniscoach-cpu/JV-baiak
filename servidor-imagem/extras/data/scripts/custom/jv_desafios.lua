@@ -1,18 +1,20 @@
--- Tres missoes de abate individuais; os premios sao entregues uma unica vez.
+-- Missoes de abate individuais; os premios sao entregues uma unica vez.
+-- Armaduras e escudos tem desenho proprio (itens 12661-12670, ver clientes/visual/itens-novos);
+-- tambem podem ser comprados no NPC Arsenal Ascensao com o level e a evolucao exigidos.
 JV_DESAFIOS = JV_DESAFIOS or {}
 local D=JV_DESAFIOS
 local MSG=MESSAGE_STATUS_CONSOLE_BLUE
 D.quests={
  {nome='Prova das Brasas',hunt='Groove Perdido',monstro='Guardiao das Brasas',meta=20,level=600,evo=2,progresso=84010,resgatado=84110,
-  armadura={id=2494,nome='Armadura das Brasas',valor=26},escudo={id=2520,nome='Escudo das Brasas',valor=48}},
+  armadura={id=12661,nome='Armadura das Brasas',valor=26},escudo={id=12662,nome='Escudo das Brasas',valor=48},preco=2000000},
  {nome='Cacada Abissal',hunt='Groove Perdido',monstro='Cacador Abissal',meta=25,level=600,evo=2,progresso=84011,resgatado=84111,
-  armadura={id=2466,nome='Armadura Abissal',valor=32},escudo={id=2514,nome='Escudo Abissal',valor=56}},
+  armadura={id=12663,nome='Armadura Abissal',valor=32},escudo={id=12664,nome='Escudo Abissal',valor=56},preco=4000000},
  {nome='Julgamento Celestial',hunt='Dominio da Fumaca',monstro='Arauto Celestial',meta=30,level=1000,evo=4,progresso=84012,resgatado=84112,
-  armadura={id=2472,nome='Armadura Celestial',valor=40},escudo={id=2522,nome='Escudo Celestial',valor=65}},
+  armadura={id=12665,nome='Armadura Celestial',valor=40},escudo={id=12666,nome='Escudo Celestial',valor=65},preco=30000000},
  {nome='Conquista Astral',hunt='Fortaleza Astral',monstro='Devastador Astral',meta=30,level=1600,evo=4,progresso=84013,resgatado=84113, porClasse=true,
-  armadura={id=2472,nome='Armadura Astral',valor=48},escudo={id=2522,nome='Escudo Astral',valor=74}},
+  armadura={id=12667,nome='Armadura Astral',valor=48},escudo={id=12668,nome='Escudo Astral',valor=74},preco=120000000},
  {nome='Prova do Vazio',hunt='Abismo Eterno',monstro='Tirano do Vazio',meta=40,level=2600,evo=4,progresso=84014,resgatado=84114, porClasse=true,
-  armadura={id=2472,nome='Armadura do Vazio',valor=58},escudo={id=2522,nome='Escudo do Vazio',valor=85}},
+  armadura={id=12669,nome='Armadura do Vazio',valor=58},escudo={id=12670,nome='Escudo do Vazio',valor=85},preco=480000000},
 }
 local function avisar(p,m) p:sendTextMessage(MSG,'[Desafios] '..m) end
 function D.abate(p,nome)
@@ -36,6 +38,43 @@ local function criar(container,definicao,campo)
  item:setCustomAttribute('jvAscensaoTier',4)
  return item
 end
+-- Prepara o conjunto inteiro em bolsa virtual e entrega; devolve false e o motivo se falhar.
+function D.entregar(p,q)
+ local bolsa=Game.createItem(1988,1)
+ if not bolsa then return false,'Nao foi possivel preparar o conjunto.' end
+ local armadura,escudo=q.armadura,q.escudo
+ if q.porClasse then
+  local classe=p:getVocation():getClientId()
+  local nomes={[1]='Cavaleiro',[2]='Paladino',[3]='Mago',[4]='Druida'}
+  local nome=nomes[classe]
+  if not nome then bolsa:remove();return false,'Sua classe nao possui conjunto cadastrado.' end
+  armadura={id=q.armadura.id,nome=q.armadura.nome..' - '..nome,valor=q.armadura.valor}
+  escudo={id=q.escudo.id,nome=q.escudo.nome..' - '..nome,valor=q.escudo.valor}
+ end
+ if not criar(bolsa,armadura,ITEM_ATTRIBUTE_ARMOR) or not criar(bolsa,escudo,ITEM_ATTRIBUTE_DEFENSE) then
+  bolsa:remove();return false,'Nao foi possivel preparar o conjunto.'
+ end
+ if p:addItemEx(bolsa,false)~=RETURNVALUE_NOERROR then
+  bolsa:remove();return false,'Libere espaco e capacidade para receber o conjunto.'
+ end
+ return true
+end
+-- Compra no NPC Arsenal Ascensao: exige level e evolucao do desafio; cobra so depois de entregar.
+function D.comprar(p,indice)
+ local q=D.quests[indice]
+ if not q or not q.preco then return false,'Conjunto invalido.' end
+ if p:getLevel()<q.level or JV_EVOLUCAO.nivel(p)<q.evo then
+  return false,'Para o conjunto '..q.nome..' precisa de level '..q.level..' e Evolucao '..q.evo..'.'
+ end
+ local dinheiro,banco=p:getMoney(),p:getBankBalance()
+ if dinheiro+banco<q.preco then return false,'Precisa de '..q.preco..' gold na mochila e no banco.' end
+ local ok,erro=D.entregar(p,q)
+ if not ok then return false,erro end
+ local daMochila=math.min(dinheiro,q.preco)
+ if daMochila>0 then p:removeMoney(daMochila) end
+ if q.preco>daMochila then p:setBankBalance(banco-(q.preco-daMochila)) end
+ return true,'Conjunto '..q.armadura.nome..' e '..q.escudo.nome..' entregue na mochila.'
+end
 function D.resgatar(p,indice)
  local q=D.quests[indice]
  if not q then avisar(p,'Use !desafios resgatar, 1 a '..#D.quests..'.');return false end
@@ -44,23 +83,8 @@ function D.resgatar(p,indice)
   avisar(p,q.nome..': '..math.max(0,p:getStorageValue(q.progresso))..'/'..q.meta..' '..q.monstro..'; precisa de level '..q.level..' e Evolucao '..q.evo..'.');return false
  end
  -- Prepara o conjunto inteiro em bolsa virtual; nunca marca a quest se falhar.
- local bolsa=Game.createItem(1988,1)
- if not bolsa then avisar(p,'Nao foi possivel preparar a recompensa.');return false end
- local armadura,escudo=q.armadura,q.escudo
- if q.porClasse then
-  local classe=p:getVocation():getClientId()
-  local nomes={[1]='Cavaleiro',[2]='Paladino',[3]='Mago',[4]='Druida'}
-  local nome=nomes[classe]
-  if not nome then bolsa:remove();avisar(p,'Sua classe nao possui conjunto cadastrado.');return false end
-  armadura={id=q.armadura.id,nome=q.armadura.nome..' - '..nome,valor=q.armadura.valor}
-  escudo={id=q.escudo.id,nome=q.escudo.nome..' - '..nome,valor=q.escudo.valor}
- end
- if not criar(bolsa,armadura,ITEM_ATTRIBUTE_ARMOR) or not criar(bolsa,escudo,ITEM_ATTRIBUTE_DEFENSE) then
-  bolsa:remove();avisar(p,'Nao foi possivel preparar o conjunto.');return false
- end
- if p:addItemEx(bolsa,false)~=RETURNVALUE_NOERROR then
-  bolsa:remove();avisar(p,'Libere espaco e capacidade para receber o conjunto.');return false
- end
+ local ok,erro=D.entregar(p,q)
+ if not ok then avisar(p,erro);return false end
  p:setStorageValue(q.resgatado,1)
  avisar(p,'Conjunto de '..q.nome..' entregue na mochila.')
  return true

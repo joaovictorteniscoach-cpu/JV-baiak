@@ -1,0 +1,116 @@
+{
+ "base_dat_itens": 11703,
+ "base_spr": 36386,
+ "itens": [
+  {
+   "chave": "armadura_brasas",
+   "nome": "Armadura das Brasas",
+   "servidor": 12661,
+   "cliente": 11704,
+   "tipo": "armadura",
+   "peso": 8000,
+   "level": 600,
+   "descricao": "Forjada nas brasas do Groove Perdido. Requer level 600.",
+   "armadura": 26
+  },
+  {
+   "chave": "escudo_brasas",
+   "nome": "Escudo das Brasas",
+   "servidor": 12662,
+   "cliente": 11705,
+   "tipo": "escudo",
+   "peso": 6000,
+   "level": 600,
+   "descricao": "Forjada nas brasas do Groove Perdido. Requer level 600.",
+   "defesa": 48
+  },
+  {
+   "chave": "armadura_abissal",
+   "nome": "Armadura Abissal",
+   "servidor": 12663,
+   "cliente": 11706,
+   "tipo": "armadura",
+   "peso": 8000,
+   "level": 600,
+   "descricao": "Escamas do abismo endurecidas pela pressao das profundezas. Requer level 600.",
+   "armadura": 32
+  },
+  {
+   "chave": "escudo_abissal",
+   "nome": "Escudo Abissal",
+   "servidor": 12664,
+   "cliente": 11707,
+   "tipo": "escudo",
+   "peso": 6000,
+   "level": 600,
+   "descricao": "Escamas do abismo endurecidas pela pressao das profundezas. Requer level 600.",
+   "defesa": 56
+  },
+  {
+   "chave": "armadura_celestial",
+   "nome": "Armadura Celestial",
+   "servidor": 12665,
+   "cliente": 11708,
+   "tipo": "armadura",
+   "peso": 8000,
+   "level": 1000,
+   "descricao": "Abencoada pelos Arautos Celestiais. Requer level 1000.",
+   "armadura": 40
+  },
+  {
+   "chave": "escudo_celestial",
+   "nome": "Escudo Celestial",
+   "servidor": 12666,
+   "cliente": 11709,
+   "tipo": "escudo",
+   "peso": 6000,
+   "level": 1000,
+   "descricao": "Abencoada pelos Arautos Celestiais. Requer level 1000.",
+   "defesa": 65
+  },
+  {
+   "chave": "armadura_astral",
+   "nome": "Armadura Astral",
+   "servidor": 12667,
+   "cliente": 11710,
+   "tipo": "armadura",
+   "peso": 8000,
+   "level": 1600,
+   "descricao": "Feita com a poeira das estrelas da Fortaleza Astral. Requer level 1600.",
+   "armadura": 48
+  },
+  {
+   "chave": "escudo_astral",
+   "nome": "Escudo Astral",
+   "servidor": 12668,
+   "cliente": 11711,
+   "tipo": "escudo",
+   "peso": 6000,
+   "level": 1600,
+   "descricao": "Feita com a poeira das estrelas da Fortaleza Astral. Requer level 1600.",
+   "defesa": 74
+  },
+  {
+   "chave": "armadura_vazio",
+   "nome": "Armadura do Vazio",
+   "servidor": 12669,
+   "cliente": 11712,
+   "tipo": "armadura",
+   "peso": 8000,
+   "level": 2600,
+   "descricao": "Tecida com a escuridao do Abismo Eterno. Requer level 2600.",
+   "armadura": 58
+  },
+  {
+   "chave": "escudo_vazio",
+   "nome": "Escudo do Vazio",
+   "servidor": 12670,
+   "cliente": 11713,
+   "tipo": "escudo",
+   "peso": 6000,
+   "level": 2600,
+   "descricao": "Tecida com a escuridao do Abismo Eterno. Requer level 2600.",
+   "defesa": 85
+  }
+ ]
+}

@@ -72,7 +72,7 @@ NOVO_PERSONAGEM = {"level": 8, "experience": 4200, "health": 185, "healthmax": 1
 VISUAL = {0: 136, 1: 128}  # sexo 0 = feminino, 1 = masculino
 MAX_PERSONAGENS = 10
 PALAVRAS_PROIBIDAS = {"gm", "god", "cm", "adm", "admin", "administrador", "tutor", "owner",
-                      "dono", "staff", "suporte", "support", "gamemaster", "account", "manager"}
+                      "dono", "staff", "suporte", "support", "gamemaster", "account", "manager", "bot"}
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("PORTAL_SEGREDO") or secrets.token_hex(32)
@@ -217,6 +217,8 @@ def validar_conta(nome):
     nome = (nome or "").strip().lower()
     if not re.fullmatch(r"[a-z0-9]{4,20}", nome):
         return None, "A conta deve ter de 4 a 20 letras ou numeros, sem espacos."
+    if nome.startswith("jvbot"):
+        return None, "Esse nome de conta e reservado. Escolha outro."
     return nome, None
 
 
@@ -836,6 +838,69 @@ def downloads(arquivo):
     if arquivo not in (f"{ARQ_BASE}-Android.apk", f"{ARQ_BASE}-Windows.zip", "SHA256SUMS.txt"):
         abort(404)
     return send_from_directory(PASTA_DOWNLOADS, arquivo, as_attachment=True, max_age=300)
+
+
+# ------------------------------------------------------------- bots de teste
+# Personagens marcados pelo instalador (storage 79900) que upam sozinhos; o servidor
+# grava o progresso em jv_bots_historico a cada 5 minutos (data/scripts/custom/jv_bots.lua).
+SQL_BOTS = ("SELECT p.name, p.vocation, p.level, p.experience, p.balance, p.maglevel, "
+            "p.skill_sword, p.skill_axe, p.skill_club, p.skill_dist, "
+            "IFNULL((SELECT value FROM player_storage s WHERE s.player_id = p.id AND s.`key` = 79500), 0), "
+            "IFNULL((SELECT value FROM player_storage s WHERE s.player_id = p.id AND s.`key` = 79901), 0), "
+            "IFNULL((SELECT value FROM player_storage s WHERE s.player_id = p.id AND s.`key` = 79902), 0), "
+            "EXISTS(SELECT 1 FROM players_online o WHERE o.player_id = p.id) "
+            "FROM players p JOIN player_storage b ON b.player_id = p.id AND b.`key` = 79900 AND b.value = 1 "
+            "ORDER BY p.level DESC")
+
+
+def dados_bots(dias=7):
+    atuais = []
+    for nome, voc, level, exp, banco, ml, espada, machado, clava, dist, evo, mortes, abates, online in \
+            consulta(SQL_BOTS, padrao=[]) or []:
+        atuais.append({"nome": nome, "vocacao": VOCACOES.get(voc, "?"), "level": level, "experiencia": exp,
+                       "banco": banco, "maglevel": ml, "melee": max(espada, machado, clava), "distancia": dist,
+                       "evolucao": max(0, evo), "mortes": max(0, mortes), "abates": max(0, abates), "online": bool(online)})
+    desde = int(time.time()) - dias * 86400
+    linhas = consulta("SELECT quando, nome, level, evolucao, banco, mortes, abates, hunt, skill, maglevel, evento "
+                      "FROM jv_bots_historico WHERE quando > %s ORDER BY quando", (desde,), padrao=[]) or []
+    historico = [{"quando": q, "nome": n, "level": lv, "evolucao": e, "banco": b, "mortes": m, "abates": a,
+                  "hunt": h, "skill": s, "maglevel": ml, "evento": ev}
+                 for q, n, lv, e, b, m, a, h, s, ml, ev in linhas]
+    return {"bots": atuais, "historico": historico, "agora": int(time.time())}
+
+
+def grafico_bots(historico, largura=640, altura=220):
+    """Linhas de level por bot em SVG simples (sem JavaScript)."""
+    series = defaultdict(list)
+    for h in historico:
+        series[h["nome"]].append((h["quando"], h["level"]))
+    if not series:
+        return None
+    t0 = min(p[0][0] for p in series.values())
+    t1 = max(p[-1][0] for p in series.values())
+    lmax = max(max(lv for _, lv in p) for p in series.values())
+    t1 = max(t1, t0 + 60)
+    cores = ["#c0392b", "#2e86c1", "#8e44ad", "#27ae60", "#d68910", "#566573"]
+    linhas = []
+    for i, (nome, pontos) in enumerate(sorted(series.items())):
+        pts = " ".join("%.1f,%.1f" % (40 + (q - t0) / (t1 - t0) * (largura - 50), altura - 20 - lv / max(lmax, 1) * (altura - 40))
+                       for q, lv in pontos)
+        linhas.append({"nome": nome, "cor": cores[i % len(cores)], "pontos": pts, "ultimo": pontos[-1][1]})
+    horas = (t1 - t0) / 3600
+    return {"largura": largura, "altura": altura, "linhas": linhas, "lmax": lmax, "horas": horas}
+
+
+@app.get("/bots")
+def bots():
+    d = dados_bots()
+    eventos = [h for h in d["historico"] if h["evento"]][-30:][::-1]
+    return render_template("bots.html", bots=d["bots"], eventos=eventos, grafico=grafico_bots(d["historico"]),
+                           no_ar=servidor_online())
+
+
+@app.get("/bots.json")
+def bots_json():
+    return dados_bots()
 
 
 @app.get("/saude")

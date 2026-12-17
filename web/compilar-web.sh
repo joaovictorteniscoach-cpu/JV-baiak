@@ -124,7 +124,11 @@ obter_base_pronta || { espera_base_github && obter_base_pronta; } || compilar_ba
 log "juntando o dominio $DOMINIO e as sprites 8.60 (etapa final, poucos minutos)"
 CTX="$(mktemp -d /var/tmp/jvweb-final.XXXXXX)"
 cp "$WEB/Dockerfile.final" "$CTX/Dockerfile"
-cp "$SPR/Tibia.dat" "$SPR/Tibia.spr" "$CTX/"
+# sprites 8.60 + itens novos do JV Baiak (armaduras e escudos com desenho proprio)
+ITENS_NOVOS="$BASE/clientes/visual/itens-novos/itens_novos.py"
+[ -f "$ITENS_NOVOS" ] || falha "ferramenta dos itens novos ausente: $ITENS_NOVOS"
+python3 "$ITENS_NOVOS" cliente "$SPR/Tibia.dat" "$SPR/Tibia.spr" "$CTX/Tibia.dat" "$CTX/Tibia.spr" >/dev/null \
+	|| falha "nao consegui acrescentar os itens novos ao Tibia.dat/spr"
 cat > "$CTX/jv_web_config.h" <<H
 #pragma once
 // Gerado pelo JV Baiak. O navegador conecta em wss://$DOMINIO/ws/<porta>.
