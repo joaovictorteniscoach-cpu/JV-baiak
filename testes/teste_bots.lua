@@ -66,6 +66,7 @@ local function bot(classe)
  function p:registerEvent()end
  function p:save()self.salvo=true end
  function p:feed()end
+ function p:sendTextMessage(t,m)self.msg=m end
  return p
 end
 local function monstro(id,x,y,vida)

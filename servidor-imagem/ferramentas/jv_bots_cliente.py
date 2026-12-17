@@ -246,7 +246,7 @@ class Bot(threading.Thread):
                     ultimo_dado = agora
                     if d[:1] == b"\x1e":
                         c.enviar(b"\x1e")
-                    elif d[:1] == b"\x28":
+                    elif d[:1] == b"\x28" or b"[BOT] morreu" in d:
                         log("%s: morreu; volta em instantes" % self.nome)
                         return
                 if agora - ultimo_ping >= 5:

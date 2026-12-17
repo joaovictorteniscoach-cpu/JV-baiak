@@ -335,6 +335,8 @@ abate:register()
 
 local morte = CreatureEvent('JVBotsMorte')
 function morte.onDeath(player, corpo, matador)
+	-- aviso para o programa de conexao reconectar na hora
+	player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, '[BOT] morreu')
 	player:setStorageValue(B.MORTES, math.max(0, player:getStorageValue(B.MORTES)) + 1)
 	local s = B.estado[player:getId()]
 	local nomeMatador = matador and matador:getName() or 'ambiente'

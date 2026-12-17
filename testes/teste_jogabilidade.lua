@@ -146,7 +146,7 @@ local item={getId=function()return 2498 end,isContainer=function()return false e
     setCustomAttribute=function(_,k,v)marcas[k]=v end,getType=function()return {isStackable=function()return false end}end,
     getWorth=function()return 0 end,getCount=function()return 1 end,
     moveTo=function()movimentos=movimentos+1;return true end}
-local corpo={getSize=function()return 1 end,getItem=function()return item end,
+local corpo={getSize=function()return 1 end,getItem=function()return item end,isContainer=function()return true end,
     getType=function()return{isCorpse=function()return true end}end,getAttribute=function()return 1 end}
 function Tile() return {getTopDownItem=function()return corpo end} end
 carregar('servidor-imagem/extras/data/scripts/custom/jv_loot.lua')

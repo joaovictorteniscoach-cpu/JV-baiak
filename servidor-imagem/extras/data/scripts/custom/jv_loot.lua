@@ -182,7 +182,7 @@ local function abrirCorpo(cid, posicao, nomeMonstro)
 	if not player or not opcao(player, "ligado") then return end
 	local tile = Tile(posicao)
 	local corpo = tile and tile:getTopDownItem()
-	if not corpo or not corpo:getType():isCorpse() or corpo:getAttribute(ITEM_ATTRIBUTE_CORPSEOWNER) ~= cid then return end
+	if not corpo or not corpo:isContainer() or not corpo:getType():isCorpse() or corpo:getAttribute(ITEM_ATTRIBUTE_CORPSEOWNER) ~= cid then return end
 	local c = {ouro = 0, itens = 0, ficou = 0, noDepot = 0, raros = raros(nomeMonstro),
 		chefe = ehChefe(nomeMonstro),
 		dinheiro = opcao(player, "dinheiro"), pegaCaros = opcao(player, "caros"), pegaRaros = opcao(player, "raros"),
