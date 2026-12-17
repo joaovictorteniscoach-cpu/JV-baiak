@@ -153,7 +153,11 @@ jobs:
           q "SELECT FROM_UNIXTIME(quando), nome, level, hunt, abates, mortes, evento FROM jv_bots_historico ORDER BY id" >> "$F/bots.txt" 2>&1 || true
           sudo journalctl -u jvbaiak-bots -n 40 --no-pager >> "$F/bots.txt" 2>&1 || true
           curl -fsS http://127.0.0.1/bots.json > "$F/bots.json" 2>&1 || true
-          on="$(q "SELECT COUNT(*) FROM players_online o JOIN player_storage b ON b.player_id=o.player_id AND b.\`key\`=79900 AND b.value=1" 2>/dev/null || echo 0)"
+          for i in $(seq 1 8); do  # quem morreu volta sozinho em ~40 s
+            on="$(q "SELECT COUNT(*) FROM players_online o JOIN player_storage b ON b.player_id=o.player_id AND b.\`key\`=79900 AND b.value=1" 2>/dev/null || echo 0)"
+            [ "${on:-0}" -ge 4 ] && break
+            sleep 10
+          done
           if [ "${on:-0}" -ge 4 ]; then echo "OK    4 bots online ($on)" >> "$R"; else echo "FALHA bots online: ${on:-0} de 4" >> "$R"; fi
           sub="$(q "SELECT COUNT(*) FROM players p JOIN player_storage b ON b.player_id=p.id AND b.\`key\`=79900 AND b.value=1 WHERE p.level > 8" 2>/dev/null || echo 0)"
           if [ "${sub:-0}" -ge 1 ]; then echo "OK    bots upando ($sub de 4 acima do level 8)" >> "$R"; else echo "FALHA nenhum bot subiu de level" >> "$R"; fi

@@ -421,13 +421,17 @@ def testar(host, conta, senha, gm=False, clonar=True):
               resposta=txt[txt.find(b"Arsenal"):txt.find(b"Arsenal") + 90].decode("latin-1", "replace") if b"Arsenal" in txt else None)
         jg.falarNpc("bye")
         jg.receber(1)
-        # o item novo existe no servidor e chega ao cliente com o id novo (11704)
+        # o item novo existe no servidor e chega ao cliente com o id novo (11704): cria e abre a mochila
         antes = len(jg.recebidos)
         jg.falar("/i 12661")
         jg.receber(3)
+        # usar a mochila (slot 3; backpack 1988 = 2854 no cliente) abre o conteudo com os ids do cliente
+        jg.c.enviar(b"\x82" + struct.pack("<HHBHBB", 0xFFFF, 3, 0, 2854, 0, 0))
+        jg.receber(3)
         bruto = b"".join(x for _, x in jg.recebidos[antes:])
         etapa("armadura nova (12661) criada e enviada com o desenho novo (11704)", struct.pack("<H", 11704) in bruto
-              and b"does not exist" not in bruto and b"nao existe" not in bruto)
+              and b"There is no item" not in bruto,
+              erro="sem o item" if b"There is no item" in bruto else None)
         jg.falar("/t")
         jg.receber(2)
 

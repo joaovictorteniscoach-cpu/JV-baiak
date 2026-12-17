@@ -252,8 +252,9 @@ class Bot(threading.Thread):
                 if agora - ultimo_ping >= 5:
                     c.enviar(b"\x1e")  # o servidor conta o ping vindo do cliente como resposta
                     ultimo_ping = agora
-                if agora - ultimo_dado > 90:
-                    raise ConnectionError("90 s sem dados do servidor")
+                if agora - ultimo_dado > 30:
+                    # o servidor manda ping a cada 5 s: silencio = morreu ou caiu
+                    raise ConnectionError("30 s sem dados do servidor")
             log("%s: saindo (bots desligados)" % self.nome)
             try:
                 c.enviar(b"\x14")
