@@ -190,7 +190,7 @@ item.getId=function()return 2498 end;item.getWorth=function()return 0 end
 local overflow={getId=function()return 1988 end,isContainer=function()return true end,
  getCustomAttribute=function(_,k)if k=='jvLootExcedente' then return 1 end end,
  getSize=function()return 1 end,getItem=function()return item end}
-corpo={getSize=function()return 1 end,getItem=function()return overflow end,
+corpo={getSize=function()return 1 end,getItem=function()return overflow end,isContainer=function()return true end,
  getType=function()return{isCorpse=function()return true end}end,getAttribute=function()return 1 end}
 local anterior=movimentos;matar();check(movimentos==anterior+1,'backpack ignorada escondeu loot de excesso')
 dados[79301]=2498;anterior=movimentos;matar();check(movimentos==anterior,'item ignorado dentro do excesso foi coletado')
