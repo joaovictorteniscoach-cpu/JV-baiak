@@ -164,6 +164,9 @@ jobs:
           sub="$(q "SELECT COUNT(*) FROM players p JOIN player_storage b ON b.player_id=p.id AND b.\`key\`=79900 AND b.value=1 WHERE p.level > 8" 2>/dev/null || echo 0)"
           if [ "${sub:-0}" -ge 1 ]; then echo "OK    bots upando ($sub de 4 acima do level 8)" >> "$R"; else echo "FALHA nenhum bot subiu de level" >> "$R"; fi
           if grep -q '"nome": "Bot' "$F/bots.json" 2>/dev/null || grep -q '"nome":"Bot' "$F/bots.json" 2>/dev/null; then echo "OK    site /bots.json mostra os bots" >> "$R"; else echo "FALHA site /bots.json sem os bots" >> "$R"; fi
+          if sudo grep -q 'JVBotsSemPvp' /opt/jvbaiak/servidor/data/events/scripts/creature.lua; then echo "OK    bots sem PvP com jogadores (onTargetCombat)" >> "$R"; else echo "FALHA bloqueio de PvP dos bots nao instalado" >> "$R"; fi
+          poc="$(q "SELECT IFNULL(SUM(i.count),0) FROM player_items i JOIN player_storage b ON b.player_id=i.player_id AND b.\`key\`=79900 AND b.value=1 WHERE i.itemtype IN (7618,7588,7591,8473,7620,7589,7590,8472)" 2>/dev/null || echo 0)"
+          if [ "${poc:-0}" -ge 100 ]; then echo "OK    bots compraram pocoes ($poc na mochila)" >> "$R"; else echo "FALHA bots sem pocoes (${poc:-0})" >> "$R"; fi
           sudo docker compose logs --no-color servidor > "$F/log-servidor.txt" 2>&1 || true
           sudo docker compose logs --no-color portal > "$F/log-site.txt" 2>&1 || true
           grep -inE "error|erro|warning|aviso|failed|nil value|attempt to" "$F/log-servidor.txt" | grep -viE "errors = 0" | head -n 200 > "$F/log-servidor-problemas.txt" || true

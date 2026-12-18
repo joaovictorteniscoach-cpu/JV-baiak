@@ -24,22 +24,25 @@ local HUNTS = {
 	},
 	forte = {
 		{nome = "Dragon", level = 80, pos = Position(1790, 1379, 5)},
-		{nome = "Ancient Scarab", level = 80, pos = Position(507, 1959, 7)},
 		{nome = "Bog Raider", level = 100, pos = Position(538, 1216, 8)},
-		{nome = "Wyvern", level = 80, pos = Position(1152, 331, 7)},
+		-- o Ashmunrah nasce no meio dos Ancient Scarabs
+		{nome = "Ancient Scarab", level = 150, pos = Position(507, 1959, 7)},
 	},
 	elite = {
 		{nome = "Dragon Lord", level = 200, pos = Position(403, 1598, 7)},
 		{nome = "Hydra", level = 200, pos = Position(220, 1702, 6)},
 		{nome = "Frost Dragon", level = 200, pos = Position(58, 1823, 7)},
+		-- as Wyverns dividem o lugar com Dark Torturer, Betrayed Wraith, Lost Soul e Blightwalker
+		{nome = "Wyvern", level = 200, pos = Position(1152, 331, 7)},
 		{nome = "Warlock", level = 250, pos = Position(1022, 809, 7)},
 		{nome = "Medusa", level = 250, pos = Position(190, 1815, 7)},
-		{nome = "Destroyer", level = 250, pos = Position(1051, 258, 6)},
 		{nome = "Nightmare", level = 250, pos = Position(1713, 1461, 5)},
 	},
 	lendario = {
 		{nome = "Demon", level = 400, pos = Position(69, 1585, 7)},
 		{nome = "Grim Reaper", level = 400, pos = Position(49, 1920, 7)},
+		-- Destroyers junto de Grim Reaper, Hand of Cursed Fate, Juggernaut e o Orshabaal
+		{nome = "Destroyer", level = 400, pos = Position(1051, 258, 6)},
 		{nome = "Hellhound", level = 500, pos = Position(1148, 260, 7)},
 		{nome = "Juggernaut", level = 600, pos = Position(1153, 384, 7)},
 	},

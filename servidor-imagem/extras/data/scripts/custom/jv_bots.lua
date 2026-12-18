@@ -6,6 +6,8 @@
 --    * escolhe a hunt pelo level (as mesmas da Guia Lia; depois as de Ascensao);
 --    * procura o monstro mais perto, ataca e segue (magos e paladinos mantem distancia);
 --    * usa a cura, as pocoes e as magias automaticas que qualquer jogador usa;
+--    * compra com o proprio gold pocoes, mochila, espada (knight) e armas do Arsenal;
+--    * nao luta com jogadores (instalar.sh bloqueia o PvP de/para bots no onTargetCombat);
 --    * vida baixa: volta ao templo (como o !templo) e descansa;
 --    * a cada 5 min vende o loot comum (como o "Vender tudo" do quadro) e grava o progresso;
 --    * compra a proxima evolucao quando tem level e gold (mesmas regras do Mestre das Classes).
@@ -15,9 +17,9 @@ JV_BOTS = JV_BOTS or {estado = {}}
 local B = JV_BOTS
 local P = dofile('data/lib/jv_progressao.lua')
 B.MARCA, B.MORTES, B.ABATES = 79900, 79901, 79902
-local VENDER_S, GRAVAR_S, HUNT_S = 300, 300, 60
+local VENDER_S, GRAVAR_S, HUNT_S, SUPRIR_S = 300, 300, 60, 20
 
--- As mesmas hunts da Guia Lia (npc/scripts/jv_guia.lua), do level mais baixo ao mais alto.
+-- As mesmas hunts da Guia Lia (npc/scripts/jv_guia.lua), em ordem de level (o teste confere).
 B.HUNTS = {
 	{nome = 'Rotworm', level = 8, pos = {979, 1217, 8}},
 	{nome = 'Swamp Troll', level = 8, pos = {1064, 1188, 7}},
@@ -27,18 +29,18 @@ B.HUNTS = {
 	{nome = 'Mummy', level = 30, pos = {1924, 1688, 7}},
 	{nome = 'Pirata', level = 40, pos = {1970, 1875, 7}},
 	{nome = 'Dragon', level = 80, pos = {1790, 1379, 5}},
-	{nome = 'Ancient Scarab', level = 80, pos = {507, 1959, 7}},
-	{nome = 'Wyvern', level = 80, pos = {1152, 331, 7}},
 	{nome = 'Bog Raider', level = 100, pos = {538, 1216, 8}},
+	{nome = 'Ancient Scarab', level = 150, pos = {507, 1959, 7}},
 	{nome = 'Dragon Lord', level = 200, pos = {403, 1598, 7}},
 	{nome = 'Hydra', level = 200, pos = {220, 1702, 6}},
 	{nome = 'Frost Dragon', level = 200, pos = {58, 1823, 7}},
+	{nome = 'Wyvern', level = 200, pos = {1152, 331, 7}},
 	{nome = 'Warlock', level = 250, pos = {1022, 809, 7}},
 	{nome = 'Medusa', level = 250, pos = {190, 1815, 7}},
-	{nome = 'Destroyer', level = 250, pos = {1051, 258, 6}},
 	{nome = 'Nightmare', level = 250, pos = {1713, 1461, 5}},
 	{nome = 'Demon', level = 400, pos = {69, 1585, 7}},
 	{nome = 'Grim Reaper', level = 400, pos = {49, 1920, 7}},
+	{nome = 'Destroyer', level = 400, pos = {1051, 258, 6}},
 	{nome = 'Hellhound', level = 500, pos = {1148, 260, 7}},
 	{nome = 'Juggernaut', level = 600, pos = {1153, 384, 7}},
 }
@@ -168,6 +170,163 @@ function B.municao(player)
 	end
 end
 
+-- ---------------------------------------------------------------------------
+-- Suprimentos: o bot compra com o proprio gold (banco) o que um jogador compraria
+-- nos NPCs: mochila, pocoes da vocacao/level, espada do knight e, quando liberadas,
+-- as armas do Arsenal (mesmos precos, levels e evolucoes da Loja do Arsenal).
+-- Sem isso o knight ficava sem pocao, voltava ao templo antes de matar e travava.
+-- ---------------------------------------------------------------------------
+local ARSENAL = (function()
+	local ok, c = pcall(dofile, 'data/lib/jv_arsenal.lua')
+	return ok and type(c) == 'table' and c or nil
+end)()
+B.POCOES = {
+	vida = {
+		{id = 8473, preco = 310, classes = {[1] = true}, level = 130},
+		{id = 7591, preco = 190, classes = {[1] = true}, level = 80},
+		{id = 8472, preco = 190, classes = {[2] = true}, level = 80},
+		{id = 7588, preco = 100, classes = {[1] = true, [2] = true}, level = 50},
+		{id = 7618, preco = 45},
+	},
+	mana = {
+		{id = 7590, preco = 120, classes = {[3] = true, [4] = true}, level = 80},
+		{id = 7589, preco = 80, classes = {[2] = true, [3] = true, [4] = true}, level = 50},
+		{id = 7620, preco = 50},
+	},
+}
+-- Quantas pocoes o bot leva (repoe quando cai abaixo de 30%): knight gasta vida, magos mana.
+B.ESTOQUE = {[1] = {vida = 200, mana = 50}, [2] = {vida = 150, mana = 100}, [3] = {vida = 20, mana = 250}, [4] = {vida = 20, mana = 250}}
+B.ESPADAS = {{id = 2400, level = 80, preco = 30000}, {id = 7449, level = 0, preco = 1000}}
+B.CHAVE_ARSENAL = {[1] = 'espada', [3] = 'cetro', [4] = 'bastao'} -- paladino segue com as throwing stars
+
+-- Paga com o gold da mochila e do banco (igual ao NPC). false se nao tiver o bastante.
+local function pagar(player, valor)
+	if valor <= 0 then return true end
+	local banco, bolsa = player:getBankBalance(), player:getMoney()
+	if banco + bolsa < valor then return false end
+	local daBolsa = math.min(bolsa, valor)
+	if daBolsa > 0 and not player:removeMoney(daBolsa) then return false end
+	if valor > daBolsa then player:setBankBalance(banco - (valor - daBolsa)) end
+	return true
+end
+B.pagar = pagar
+local function gold(player) return player:getBankBalance() + player:getMoney() end
+
+function B.mochila(player)
+	if player:getSlotItem(CONST_SLOT_BACKPACK) or gold(player) < 20 then return false end
+	if player:addItem(1988, 1, false, 1, CONST_SLOT_BACKPACK) then pagar(player, 20); return true end
+	return false
+end
+
+function B.melhorPocao(player, tipo)
+	local c, lv = classe(player), player:getLevel()
+	for _, p in ipairs(B.POCOES[tipo]) do
+		if (not p.classes or p.classes[c]) and lv >= (p.level or 0) then return p end
+	end
+end
+
+function B.pocoes(player)
+	local estoque = B.ESTOQUE[classe(player)]
+	if not estoque or not player:getSlotItem(CONST_SLOT_BACKPACK) then return 0 end
+	local gasto = 0
+	for _, tipo in ipairs({'vida', 'mana'}) do
+		local p, alvo = B.melhorPocao(player, tipo), estoque[tipo]
+		local tem = p and player:getItemCount(p.id) or 0
+		if p and tem < alvo * 0.3 then
+			local falta = math.min(alvo - tem, math.floor(gold(player) / p.preco))
+			if falta > 0 then
+				player:addItem(p.id, falta, false)
+				local comprou = math.max(0, player:getItemCount(p.id) - tem)
+				if comprou > 0 and pagar(player, comprou * p.preco) then gasto = gasto + comprou * p.preco end
+			end
+		end
+	end
+	return gasto
+end
+
+local function armaNaMao(player)
+	for _, slot in ipairs({CONST_SLOT_LEFT, CONST_SLOT_RIGHT}) do
+		local item = player:getSlotItem(slot)
+		if item then
+			local t = item:getType():getWeaponType()
+			if t ~= WEAPON_NONE and t ~= WEAPON_SHIELD and t ~= WEAPON_AMMO then return item, slot end
+		end
+	end
+end
+
+local function maoLivre(player)
+	for _, slot in ipairs({CONST_SLOT_LEFT, CONST_SLOT_RIGHT}) do
+		if not player:getSlotItem(slot) then return slot end
+	end
+end
+
+-- Troca a arma da mao pela nova (a antiga e "vendida" de volta ao NPC: some).
+local function trocarArma(player, novo, atual, slot)
+	if atual then atual:remove() end
+	slot = slot or maoLivre(player)
+	if not slot or player:addItemEx(novo, false, slot) ~= RETURNVALUE_NOERROR then
+		novo:remove()
+		return false
+	end
+	return true
+end
+
+-- Maior patamar do Arsenal liberado pelo level e pela evolucao.
+function B.patamarArsenal(player)
+	if not ARSENAL then return 0 end
+	local lv, evo, n = player:getLevel(), evolucao(player), 0
+	for i = 1, #ARSENAL.levels do
+		if lv >= ARSENAL.levels[i] and evo >= (ARSENAL.evolucoes[i] or 99) then n = i end
+	end
+	return n
+end
+
+function B.arma(player)
+	local c = classe(player)
+	local atual, slot = armaNaMao(player)
+	local A, chave = JV_ARSENAL, B.CHAVE_ARSENAL[c]
+	local nAtual = 0
+	if atual and A and A.identificar then
+		local f, n = A.identificar(atual)
+		if f then nAtual = n end
+	end
+	if chave and A and A.criar and ARSENAL then
+		local n = B.patamarArsenal(player)
+		local preco = ARSENAL.precosLoja and ARSENAL.precosLoja[n]
+		if n > nAtual and preco and gold(player) >= preco then
+			local novo = A.criar(chave, n)
+			if novo then
+				local nome = novo:getName()
+				if trocarArma(player, novo, atual, slot) and pagar(player, preco) then
+					B.gravar(player, 'Comprou ' .. nome .. ' (Arsenal ' .. n .. ')')
+					print(string.format('[Bots] %s comprou %s (Arsenal %d) no level %d.', player:getName(), nome, n, player:getLevel()))
+					return true
+				end
+				return false
+			end
+		end
+	end
+	if c ~= 1 or nAtual > 0 then return false end
+	-- Knight sem arma do Arsenal: a melhor espada comum do level.
+	for _, e in ipairs(B.ESPADAS) do
+		if player:getLevel() >= e.level then
+			if atual and atual:getId() == e.id then return false end
+			if gold(player) < e.preco then return false end
+			local novo = Game.createItem(e.id, 1)
+			if novo and trocarArma(player, novo, atual, slot) then pagar(player, e.preco); return true end
+			return false
+		end
+	end
+	return false
+end
+
+function B.suprir(player)
+	B.mochila(player)
+	B.municao(player)
+	B.pocoes(player)
+	B.arma(player)
+end
+
 local FERRAMENTA = {[2120] = true, [2553] = true, [2554] = true, [2420] = true, [2550] = true, [2580] = true, [5710] = true}
 local function vendavel(item)
 	if GUARDAR[item:getId()] or FERRAMENTA[item:getId()] then return false end
@@ -211,11 +370,7 @@ function B.evoluir(player)
 	local n = evolucao(player)
 	local alvo = n + 1
 	if alvo > #P.levels or player:getLevel() < P.levels[alvo] then return false end
-	local preco, banco, bolsa = P.precos[alvo], player:getBankBalance(), player:getMoney()
-	if banco + bolsa < preco then return false end
-	local daBolsa = math.min(bolsa, preco)
-	if daBolsa > 0 and not player:removeMoney(daBolsa) then return false end
-	if preco > daBolsa then player:setBankBalance(banco - (preco - daBolsa)) end
+	if not pagar(player, P.precos[alvo]) then return false end
 	player:setStorageValue(P.storage, alvo)
 	if JV_EVOLUCAO and JV_EVOLUCAO.aplicar then JV_EVOLUCAO.aplicar(player) end
 	player:getPosition():sendMagicEffect(CONST_ME_FIREWORK_YELLOW)
@@ -241,7 +396,7 @@ function B.pensar(player)
 		end
 	end
 	if t >= s.proxVenda then s.proxVenda = t + VENDER_S; B.vender(player) end
-	if t >= s.proxMunicao then s.proxMunicao = t + 20; B.municao(player) end
+	if t >= s.proxSuprir then s.proxSuprir = t + SUPRIR_S; B.suprir(player) end
 	if t >= s.proxGravar then
 		s.proxGravar = t + GRAVAR_S
 		pcall(function() player:feed(1200) end)
@@ -312,7 +467,7 @@ function entrar.onLogin(player)
 	local t = agora()
 	local antigo = B.estado[player:getId()]
 	B.estado[player:getId()] = {penalidade = antigo and antigo.penalidade or {}, ignorar = {}, mortes = antigo and antigo.mortes or {},
-		proxVenda = t + VENDER_S, proxGravar = t + 30, proxMunicao = t, proxHunt = t}
+		proxVenda = t + VENDER_S, proxGravar = t + 30, proxSuprir = t, proxHunt = t}
 	return true
 end
 entrar:register()

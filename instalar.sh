@@ -532,6 +532,13 @@ main() {
 		REINICIAR_SERVIDOR=1
 		ok "evolucao de classe: ataque ligado nos monstros"
 	fi
+	# Bots de teste (storage 79900): nao acertam jogadores nem outros bots (as magias de area
+	# matavam bots vizinhos) e jogadores nao conseguem atacar os bots.
+	if [ -f "$ARQ_EV" ] && ! grep -q 'JVBotsSemPvp' "$ARQ_EV" && grep -q '^function Creature:onTargetCombat(target)' "$ARQ_EV"; then
+		sed -i 's/^function Creature:onTargetCombat(target)$/function Creature:onTargetCombat(target)\n    -- JV Baiak (JVBotsSemPvp): bots de teste nao lutam com jogadores\n    if self and target and self:isPlayer() and target:isPlayer() and (self:getStorageValue(79900) == 1 or target:getStorageValue(79900) == 1) then return RETURNVALUE_YOUMAYNOTATTACKTHISPLAYER end/' "$ARQ_EV"
+		REINICIAR_SERVIDOR=1
+		ok "bots de teste: sem PvP com jogadores"
+	fi
 	if ! grep -qx 'treino-fora-da-aba-v1' "$AJUSTES"; then
 		# Treinar nos trainers com o jogo fora da tela (outro app, tela bloqueada): o Baiak
 		# original mandava para o templo quem ficava sem conexao atacando o trainer.
