@@ -1,0 +1,259 @@
+{
+ "host": "127.0.0.1",
+ "etapas": [
+  {
+   "etapa": "login 7171",
+   "ok": true,
+   "ms": 3,
+   "erro": null,
+   "personagens": [
+    "Robo Gm"
+   ]
+  },
+  {
+   "etapa": "lista aponta para o servidor certo",
+   "ok": true,
+   "ip": "127.0.0.1",
+   "porta": 7172,
+   "mundo": "JV Baiak"
+  },
+  {
+   "etapa": "entrar no mundo 7172",
+   "ok": true,
+   "ms": 24,
+   "erro": null,
+   "primeiro_opcode": "0xa"
+  },
+  {
+   "etapa": "recebeu o mapa",
+   "ok": true,
+   "bytes": 5873
+  },
+  {
+   "etapa": "andar (resposta do servidor)",
+   "ok": true,
+   "passos": 2,
+   "ms_por_passo": [
+    1,
+    4
+   ]
+  },
+  {
+   "etapa": "falar no chat",
+   "ok": true,
+   "ms": 11
+  },
+  {
+   "etapa": "admin: /comandos abre a lista",
+   "ok": true
+  },
+  {
+   "etapa": "admin: /i cria item",
+   "ok": true,
+   "pacotes": 14
+  },
+  {
+   "etapa": "admin: /clonar copia o item da mao",
+   "ok": true,
+   "resposta": "Clonado: 2x dragon shield.Ý\u0003¸\u0004\u0007Ý\u0003»\u0004\u0007\u0004á",
+   "pediu_item_na_mao": false
+  },
+  {
+   "etapa": "admin: /a teletransporta",
+   "ok": true
+  },
+  {
+   "etapa": "magias automaticas: !automagia responde",
+   "ok": true
+  },
+  {
+   "etapa": "comando !autocura responde",
+   "ok": true
+  },
+  {
+   "etapa": "comando !autocura off responde",
+   "ok": true
+  },
+  {
+   "etapa": "comando !autocura on responde",
+   "ok": true
+  },
+  {
+   "etapa": "comando !autopocao responde",
+   "ok": true
+  },
+  {
+   "etapa": "comando !loot responde",
+   "ok": true
+  },
+  {
+   "etapa": "comando !loot raros responde",
+   "ok": true
+  },
+  {
+   "etapa": "comando !loot raros responde",
+   "ok": true
+  },
+  {
+   "etapa": "comando !hunt responde",
+   "ok": true
+  },
+  {
+   "etapa": "comando !venderloot add, magic sword responde",
+   "ok": true
+  },
+  {
+   "etapa": "comando !venderloot lista responde",
+   "ok": true
+  },
+  {
+   "etapa": "comando !venderloot responde",
+   "ok": true
+  },
+  {
+   "etapa": "comando !depot add, 2160 responde",
+   "ok": true
+  },
+  {
+   "etapa": "comando !depot responde",
+   "ok": true
+  },
+  {
+   "etapa": "acento chega em latin-1 (sem letras trocadas)",
+   "ok": true,
+   "trecho": "21004ee36f2074656d206974656d2063"
+  },
+  {
+   "etapa": "NPC Mercador Ze nao puxa conversa sozinho",
+   "ok": true
+  },
+  {
+   "etapa": "NPC Mercador Ze responde ao toque (hi) com opcoes",
+   "ok": true,
+   "trecho": "mento: armas, escudos e armaduras. Diga {trade}."
+  },
+  {
+   "etapa": "NPC Ferreiro Joaquim nao puxa conversa sozinho",
+   "ok": true
+  },
+  {
+   "etapa": "NPC Ferreiro Joaquim responde ao toque (hi) com opcoes",
+   "ok": true,
+   "trecho": "uim\u0000\u0000\u0005q\u0002Ï\u0004\u0005K\u0000Ola Robo Gm! Faco e compro {armas} e {escudos}. Diga {trade} para v"
+  },
+  {
+   "etapa": "NPC Felipe nao puxa conversa sozinho",
+   "ok": true
+  },
+  {
+   "etapa": "NPC Felipe responde ao toque (hi) com opcoes",
+   "ok": true,
+   "trecho": " eu vendo alguns poções especiais, diga {troca} ou {trocar}.á\u0003¸\u0004\u0007Ý\u0003¸\u0004\u0007\u0004Ý\u0003»\u0004\u0007á\u0003"
+  },
+  {
+   "etapa": "NPC Guia Lia nao puxa conversa sozinho",
+   "ok": true
+  },
+  {
+   "etapa": "NPC Guia Lia responde ao toque (hi) com opcoes",
+   "ok": true,
+   "trecho": "vo para uma hunt do seu nivel. Escolha: {iniciante}, {medio}, {forte}, {elite} o"
+  },
+  {
+   "etapa": "Guia Lia leva para a hunt (rotworm)",
+   "ok": true,
+   "posicao": "posição atual é: 979, 1217, 8.ª\u0000\u0000\u0000\u0000\u0007\u0000Robo GmÈ\u0000\u0013×\u0003½",
+   "guia": "Hunts iniciante: {Rotworm} (lv 8+), {Swamp Troll} (lv 8+), {"
+  },
+  {
+   "etapa": "teleporte de volta da hunt tem nome (Templo)",
+   "ok": true
+  },
+  {
+   "etapa": "!templo volta da hunt para o templo",
+   "ok": true,
+   "resposta": "[Templo] Voce voltou para o templo de Thunder City.á\u0003¸\u0004\u0007Ý\u0003¸"
+  },
+  {
+   "etapa": "Mestre das Classes responde com opcoes",
+   "ok": true
+  },
+  {
+   "etapa": "Mestre das Classes explica os 4 niveis",
+   "ok": true
+  },
+  {
+   "etapa": "Mestre das Classes oferece a Evolucao I",
+   "ok": true
+  },
+  {
+   "etapa": "compra a Evolucao I por 100.000 gold",
+   "ok": true,
+   "resposta": "Mestre das Classes\u0000\u0000\u0005Ü\u0003½\u0004\u0007g\u0000Pronto! Agora voce tem a Evolucao I: ataque contra m"
+  },
+  {
+   "etapa": "!evolucao mostra o nivel e o brilho da arma",
+   "ok": true
+  },
+  {
+   "etapa": "Arsenal Ascensao lista as armaduras novas",
+   "ok": true,
+   "resposta": "Conjuntos de armadura e escudo: {brasas} (lv 600, Evo 2, 2.000.000 gold), {abissal} (lv 60"
+  },
+  {
+   "etapa": "Arsenal Ascensao mostra o conjunto das Brasas",
+   "ok": true
+  },
+  {
+   "etapa": "compra do conjunto exige level 600",
+   "ok": true,
+   "resposta": "Arsenal Ascensao\u0000\u0000\u0005Û\u0003¼\u0004\u0007C\u0000Para o conjunto Prova das Brasas precisa de level 600 e Evolucao"
+  },
+  {
+   "etapa": "loja de armas do Arsenal responde (sem 'indisponivel')",
+   "ok": true,
+   "resposta": "Arsenal Ascensao\u0000\u0000\u0005Û\u0003¼\u0004\u0007-\u0000Precisa de 500000 gold na mochila e no banco.á\u0003¸\u0004\u0007Ý\u0003¸\u0004\u0007\u0004Ý\u0003»\u0004\u0007á"
+  },
+  {
+   "etapa": "armadura nova (12661) criada e enviada com o desenho novo (11704)",
+   "ok": true,
+   "erro": null
+  },
+  {
+   "etapa": "sair do jogo",
+   "ok": true
+  },
+  {
+   "etapa": "quadro de vendas abre a mochila (lista + mapa)",
+   "ok": true,
+   "quadro": "quadro|1|1|3|0|mochila|1,3264,1,25,0,0,73776F7264|2,3264,1,25,0,0,73776F7264|3,3264,1,25,0",
+   "mapa": "mapa|1|mochila|25,1,0;25,1,0;25,1,0;25,1,0;20,2,0;100000,3,0;4000,4,0;4000,4,0;50,5,3;20,6,3;40,7,3;45,8,3;400,9,0"
+  },
+  {
+   "etapa": "mapa agrupa as pecas iguais (swords)",
+   "ok": true,
+   "itens": 13,
+   "grupos": 5
+  },
+  {
+   "etapa": "quadro vende todas as pecas iguais marcadas",
+   "ok": true,
+   "resposta": [
+    "vendido"
+   ],
+   "mensagem": "[Quadro de venda] 4 item(ns) vendido(s) por 100 gold. Itens que nao puderam ser "
+  },
+  {
+   "etapa": "intervalo de 10 s entre vendas mantem a selecao",
+   "ok": true,
+   "resposta": [
+    "espera|2|4"
+   ]
+  },
+  {
+   "etapa": "quadro de vendas: sair",
+   "ok": true
+  }
+ ],
+ "ok": true
+}

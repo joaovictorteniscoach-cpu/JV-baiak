@@ -1,0 +1,52 @@
+OK    login 7171 {"ms": 3, "erro": null, "personagens": ["Robo Gm"]}
+OK    lista aponta para o servidor certo {"ip": "127.0.0.1", "porta": 7172, "mundo": "JV Baiak"}
+OK    entrar no mundo 7172 {"ms": 24, "erro": null, "primeiro_opcode": "0xa"}
+OK    recebeu o mapa {"bytes": 5873}
+OK    andar (resposta do servidor) {"passos": 2, "ms_por_passo": [1, 4]}
+OK    falar no chat {"ms": 11}
+OK    admin: /comandos abre a lista {}
+OK    admin: /i cria item {"pacotes": 14}
+OK    admin: /clonar copia o item da mao {"resposta": "Clonado: 2x dragon shield.Ý\u0003¸\u0004\u0007Ý\u0003»\u0004\u0007\u0004á", "pediu_item_na_mao": false}
+OK    admin: /a teletransporta {}
+OK    magias automaticas: !automagia responde {}
+OK    comando !autocura responde {}
+OK    comando !autocura off responde {}
+OK    comando !autocura on responde {}
+OK    comando !autopocao responde {}
+OK    comando !loot responde {}
+OK    comando !loot raros responde {}
+OK    comando !loot raros responde {}
+OK    comando !hunt responde {}
+OK    comando !venderloot add, magic sword responde {}
+OK    comando !venderloot lista responde {}
+OK    comando !venderloot responde {}
+OK    comando !depot add, 2160 responde {}
+OK    comando !depot responde {}
+OK    acento chega em latin-1 (sem letras trocadas) {"trecho": "21004ee36f2074656d206974656d2063"}
+OK    NPC Mercador Ze nao puxa conversa sozinho {}
+OK    NPC Mercador Ze responde ao toque (hi) com opcoes {"trecho": "mento: armas, escudos e armaduras. Diga {trade}."}
+OK    NPC Ferreiro Joaquim nao puxa conversa sozinho {}
+OK    NPC Ferreiro Joaquim responde ao toque (hi) com opcoes {"trecho": "uim\u0000\u0000\u0005q\u0002Ï\u0004\u0005K\u0000Ola Robo Gm! Faco e compro {armas} e {escudos}. Diga {trade} para v"}
+OK    NPC Felipe nao puxa conversa sozinho {}
+OK    NPC Felipe responde ao toque (hi) com opcoes {"trecho": " eu vendo alguns poções especiais, diga {troca} ou {trocar}.á\u0003¸\u0004\u0007Ý\u0003¸\u0004\u0007\u0004Ý\u0003»\u0004\u0007á\u0003"}
+OK    NPC Guia Lia nao puxa conversa sozinho {}
+OK    NPC Guia Lia responde ao toque (hi) com opcoes {"trecho": "vo para uma hunt do seu nivel. Escolha: {iniciante}, {medio}, {forte}, {elite} o"}
+OK    Guia Lia leva para a hunt (rotworm) {"posicao": "posição atual é: 979, 1217, 8.ª\u0000\u0000\u0000\u0000\u0007\u0000Robo GmÈ\u0000\u0013×\u0003½", "guia": "Hunts iniciante: {Rotworm} (lv 8+), {Swamp Troll} (lv 8+), {"}
+OK    teleporte de volta da hunt tem nome (Templo) {}
+OK    !templo volta da hunt para o templo {"resposta": "[Templo] Voce voltou para o templo de Thunder City.á\u0003¸\u0004\u0007Ý\u0003¸"}
+OK    Mestre das Classes responde com opcoes {}
+OK    Mestre das Classes explica os 4 niveis {}
+OK    Mestre das Classes oferece a Evolucao I {}
+OK    compra a Evolucao I por 100.000 gold {"resposta": "Mestre das Classes\u0000\u0000\u0005Ü\u0003½\u0004\u0007g\u0000Pronto! Agora voce tem a Evolucao I: ataque contra m"}
+OK    !evolucao mostra o nivel e o brilho da arma {}
+OK    Arsenal Ascensao lista as armaduras novas {"resposta": "Conjuntos de armadura e escudo: {brasas} (lv 600, Evo 2, 2.000.000 gold), {abissal} (lv 60"}
+OK    Arsenal Ascensao mostra o conjunto das Brasas {}
+OK    compra do conjunto exige level 600 {"resposta": "Arsenal Ascensao\u0000\u0000\u0005Û\u0003¼\u0004\u0007C\u0000Para o conjunto Prova das Brasas precisa de level 600 e Evolucao"}
+OK    loja de armas do Arsenal responde (sem 'indisponivel') {"resposta": "Arsenal Ascensao\u0000\u0000\u0005Û\u0003¼\u0004\u0007-\u0000Precisa de 500000 gold na mochila e no banco.á\u0003¸\u0004\u0007Ý\u0003¸\u0004\u0007\u0004Ý\u0003»\u0004\u0007á"}
+OK    armadura nova (12661) criada e enviada com o desenho novo (11704) {"erro": null}
+OK    sair do jogo {}
+OK    quadro de vendas abre a mochila (lista + mapa) {"quadro": "quadro|1|1|3|0|mochila|1,3264,1,25,0,0,73776F7264|2,3264,1,25,0,0,73776F7264|3,3264,1,25,0", "mapa": "mapa|1|mochila|25,1,0;25,1,0;25,1,0;25,1,0;20,2,0;100000,3,0;4000,4,0;4000,4,0;50,5,3;20,6,3;40,7,3;45,8,3;400,9,0"}
+OK    mapa agrupa as pecas iguais (swords) {"itens": 13, "grupos": 5}
+OK    quadro vende todas as pecas iguais marcadas {"resposta": ["vendido"], "mensagem": "[Quadro de venda] 4 item(ns) vendido(s) por 100 gold. Itens que nao puderam ser "}
+OK    intervalo de 10 s entre vendas mantem a selecao {"resposta": ["espera|2|4"]}
+OK    quadro de vendas: sair {}

@@ -1,0 +1,73 @@
+== shellcheck (erros) ==
+ok
+== shellcheck (avisos) ==
+
+In instalar.sh line 520:
+		N_REDUCAO="$(python3 "$BASE/servidor-imagem/ferramentas/reduzir_vida_monstros.py" "$SRV/data/monster")" \
+                ^-------^ SC2034 (warning): N_REDUCAO appears unused. Verify use (or export if used externally).
+
+
+In web/instalar-correcao-iphone-v2.sh line 65:
+BASE="$BASE" bash "$BASE/web/compilar-web.sh" "$DOMINIO"
+^--^ SC2097 (warning): This assignment is only seen by the forked process.
+                   ^---^ SC2098 (warning): This expansion will not see the mentioned assignment.
+
+
+In web/instalar-correcao-iphone.sh line 56:
+BASE="$BASE" bash "$BASE/web/compilar-web.sh" "$DOMINIO"
+^--^ SC2097 (warning): This assignment is only seen by the forked process.
+                   ^---^ SC2098 (warning): This expansion will not see the mentioned assignment.
+
+
+In web/instalar-correcao-login-v3.sh line 65:
+BASE="$BASE" bash "$BASE/web/compilar-web.sh" "$DOMINIO"
+^--^ SC2097 (warning): This assignment is only seen by the forked process.
+                   ^---^ SC2098 (warning): This expansion will not see the mentioned assignment.
+
+
+In web/instalar-correcao-toque-v4.sh line 65:
+BASE="$BASE" bash "$BASE/web/compilar-web.sh" "$DOMINIO"
+^--^ SC2097 (warning): This assignment is only seen by the forked process.
+                   ^---^ SC2098 (warning): This expansion will not see the mentioned assignment.
+
+
+In web/instalar-correcao-toque-v5.sh line 65:
+BASE="$BASE" bash "$BASE/web/compilar-web.sh" "$DOMINIO"
+^--^ SC2097 (warning): This assignment is only seen by the forked process.
+                   ^---^ SC2098 (warning): This expansion will not see the mentioned assignment.
+
+
+In testes/experimento_crash.sh line 6:
+cd /opt/jvbaiak
+^-------------^ SC2164 (warning): Use 'cd ... || exit' or 'cd ... || return' in case cd fails.
+
+Did you mean:
+cd /opt/jvbaiak || exit
+
+
+In testes/experimento_crash.sh line 9:
+	for i in $(seq 1 60); do (exec 3<>/dev/tcp/127.0.0.1/7171) 2>/dev/null && return 0; sleep 3; done
+        ^-^ SC2034 (warning): i appears unused. Verify use (or export if used externally).
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2034 -- N_REDUCAO appears unused. Verify ...
+  https://www.shellcheck.net/wiki/SC2097 -- This assignment is only seen by t...
+  https://www.shellcheck.net/wiki/SC2098 -- This expansion will not see the m...
+== Lua ==
+ok (todos)
+== treino automatico (teste) ==
+OK: 18 verificacoes passaram
+ok
+== auto ataque igual no navegador e nos aplicativos ==
+ok
+== XML ==
+ok (todos)
+== contas-admin.txt so com hash ==
+ok
+== testes do site ==
+.........
+----------------------------------------------------------------------
+Ran 29 tests in 0.644s
+
+OK
+falhas=0

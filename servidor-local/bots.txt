@@ -1,0 +1,35 @@
+active
+Bot Cavaleiro	46	1518000	0
+Bot Paladino	54	2369400	0
+Bot Feiticeiro	51	2034600	0
+Bot Druida	52	2175972	0
+2026-12-18 17:18:13	Bot Cavaleiro	8	Rotworm	0	0	
+2026-12-18 17:18:16	Bot Paladino	20	Rotworm	2	0	
+2026-12-18 17:18:25	Bot Druida	24	Rotworm	5	0	
+2026-12-18 17:18:30	Bot Feiticeiro	24	Rotworm	4	0	
+2026-12-18 17:23:13	Bot Cavaleiro	41	Mummy	9	0	
+2026-12-18 17:23:16	Bot Paladino	48	Mummy	16	0	
+2026-12-18 17:23:25	Bot Druida	49	Mummy	25	0	
+2026-12-18 17:23:30	Bot Feiticeiro	48	Mummy	18	0	
+2026-12-18 17:24:16	Bot Druida	53	Pirata	26	1	Morreu para Pirate Buccaneer em Pirata
+Dec 18 20:17:43 runnervmee2he systemd[1]: Started jvbaiak-bots.service - JV Baiak: bots de teste (conexoes; o cerebro roda no servidor).
+Dec 18 20:17:43 runnervmee2he python3[15925]: 2026-12-18 20:17:43 controle: bots LIGADOS
+Dec 18 20:17:43 runnervmee2he python3[15925]: 2026-12-18 20:17:43 Bot Cavaleiro: no jogo
+Dec 18 20:17:46 runnervmee2he python3[15925]: 2026-12-18 20:17:46 Bot Paladino: no jogo
+Dec 18 20:17:50 runnervmee2he python3[15925]: 2026-12-18 20:17:50 Bot Feiticeiro: o servidor fechou a conexao
+Dec 18 20:17:55 runnervmee2he python3[15925]: 2026-12-18 20:17:55 Bot Druida: no jogo
+Dec 18 20:18:00 runnervmee2he python3[15925]: 2026-12-18 20:18:00 Bot Feiticeiro: no jogo
+Dec 18 20:18:01 runnervmee2he python3[15925]: 2026-12-18 20:18:01 4 bots prontos
+Dec 18 20:24:16 runnervmee2he python3[15925]: 2026-12-18 20:24:16 Bot Druida: morreu; volta em instantes
+Dec 18 20:24:22 runnervmee2he python3[15925]: 2026-12-18 20:24:22 Bot Druida: no jogo
+== conexoes dos bots (fim) ==
+Dec 18 20:17:43 runnervmee2he systemd[1]: Started jvbaiak-bots.service - JV Baiak: bots de teste (conexoes; o cerebro roda no servidor).
+Dec 18 20:17:43 runnervmee2he python3[15925]: 2026-12-18 20:17:43 controle: bots LIGADOS
+Dec 18 20:17:43 runnervmee2he python3[15925]: 2026-12-18 20:17:43 Bot Cavaleiro: no jogo
+Dec 18 20:17:46 runnervmee2he python3[15925]: 2026-12-18 20:17:46 Bot Paladino: no jogo
+Dec 18 20:17:50 runnervmee2he python3[15925]: 2026-12-18 20:17:50 Bot Feiticeiro: o servidor fechou a conexao
+Dec 18 20:17:55 runnervmee2he python3[15925]: 2026-12-18 20:17:55 Bot Druida: no jogo
+Dec 18 20:18:00 runnervmee2he python3[15925]: 2026-12-18 20:18:00 Bot Feiticeiro: no jogo
+Dec 18 20:18:01 runnervmee2he python3[15925]: 2026-12-18 20:18:01 4 bots prontos
+Dec 18 20:24:16 runnervmee2he python3[15925]: 2026-12-18 20:24:16 Bot Druida: morreu; volta em instantes
+Dec 18 20:24:22 runnervmee2he python3[15925]: 2026-12-18 20:24:22 Bot Druida: no jogo
