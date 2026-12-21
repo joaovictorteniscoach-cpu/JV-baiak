@@ -226,6 +226,7 @@ function comando.onSay(player,words,param)
         if perto or noHub then H.entrar(player,i) else mensagem(player,'Use o portal do templo ou volte ao templo para viajar.') end
     else
         local linhas={'HUNTS NOVAS: procure o portal azul HUNTS NOVAS junto ao templo.',
+            'Missoes classicas: siga ao norte ate a fileira de tres portais. Use !classicas.',
             'Cada hunt tem sete andares; o Trono Infernal tem oito. A dificuldade aumenta ao avancar.',
             'Direita: proximo andar. Esquerda: andar anterior; no primeiro, volta ao templo.',
             'A partir do segundo andar, o portal acima da entrada tambem volta ao templo.',
@@ -251,6 +252,7 @@ function H.repor()
                 local m=Game.createMonster(s.nome or s.hunt.monstro,s.pos,false,false)
                 if m then
                     s.id=m:getId();s.aviso=nil
+                    if s.evento then m:registerEvent(s.evento) end
                 elseif not s.aviso or agora-s.aviso>=60 then
                     print('[Ascensao] Falha ao criar '..(s.nome or s.hunt.monstro)..' em '..chave(s.pos)..'; nova tentativa em 5s.')
                     s.aviso=agora

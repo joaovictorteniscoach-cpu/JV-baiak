@@ -164,3 +164,17 @@ A cada 20 segundos o bot compra com o próprio gold (mochila + banco) o que um j
 Primeiro teste (17 e 18/12, 27 h): paladino lv 579, druida 500, feiticeiro 458 (todos na Evolução 2, com 220 a 306 kk no banco); o knight travou no lv 160 por falta de poção. As mortes mostraram três spots da Guia Lia com monstros muito acima do level indicado, que passaram a pedir mais level: Wyvern 80 → 200 (Dark Torturer, Betrayed Wraith, Lost Soul e Blightwalker no mesmo lugar), Ancient Scarab 80 → 150 (Ashmunrah) e Destroyer 250 → 400 (Grim Reaper, Hand of Cursed Fate, Juggernaut e Orshabaal).
 
 Na VPS, o serviço `jvbaiak-bots` mantém as conexões (`servidor-imagem/ferramentas/jv_bots_cliente.py`). Ele segue o arquivo `servidor-imagem/bots.txt` do GitHub (primeira linha `ligado` ou `desligado`, conferido a cada 5 minutos). O progresso fica na tabela `jv_bots_historico` e aparece no site em `/bots` (e `/bots.json`). Comandos: `sudo jvbaiak bots status|ligar|desligar`. As contas `jvbot...` e o nome "Bot" ficam reservados no site.
+
+## Salas clássicas
+
+No templo de Thunder City, entre em **Hunts Novas**. A partir da chegada no salão, ande duas casas para a direita e oito para cima, desviando da fileira de hunts. Os portais ficam em y=29995, z=7. Use `!classicas` para consultar os objetivos e o progresso salvo. As salas são adaptações para solo ou grupo e preservam as quests do mapa original.
+
+| Portal de oeste a leste | Level / evolução | Objetivo na sala | Baú |
+|---|---|---|---|
+| Demon Helmet (x=29994) | 400 / I | Derrotar 3 Demons | Elmo das Cinzas, Arm 16 |
+| Annihilator (x=30000) | 1000 / IV | Derrotar 6 criaturas entre Demons e Juggernauts | Arma IV da classe, espada, arco, cetro ou bastão |
+| Pits of Inferno (x=30006) | 1600 / V | Romper três selos derrotando um Demon, um Juggernaut e um Devastador Astral | Escudo dos Três Selos, Def 80 |
+
+A saída oeste volta ao salão. O baú leste entrega um prêmio por personagem por missão. Se faltar espaço ou capacidade, libere a mochila e tente novamente. Os abates contam para o responsável pelo maior dano (ou pelo golpe final se o primeiro não estiver disponível) e membros vivos do grupo que cumpram os requisitos dentro da sala. Os monstros reaparecem após cerca de 35 segundos. O progresso sobrevive à saída e à reconexão.
+
+As salas usam centros em x=46100, 46200 e 46300, y=30000, z=7. Ocupação prévia impede a abertura do respectivo portal. AIDs 48501–48503, 48511–48513 e 48521–48523, storages 84200–84229. Para verificar em produção, consulte o guia, percorra os três retornos, complete cada objetivo e confira que uma segunda abertura não duplica a recompensa.
