@@ -129,7 +129,7 @@ O nível máximo é 4.200. Personagens já acima desse nível conservam seu nív
 
 Resistência enfrentada e experiência por abate crescem conforme o nível de cada jogador: 100% até o nível 100, aproximadamente 122% no nível 1000 e 200% no nível 4200. Os estágios de experiência e bônus existentes continuam sendo aplicados antes do ajuste. A resistência é calculada sobre os golpes de cada jogador: a vida e a barra reais do monstro continuam compartilhadas. Assim, numa dupla, o nível maior de um jogador não altera o dano recebido ou o progresso de dano do outro. O dano direto de monstros recebe ainda multiplicador 1,2 após a escala de nível; PvP, invocações de jogadores e danos ambientais sem atacante identificado não recebem o ajuste. O combate solo nos níveis altos precisa ser acompanhado em jogo.
 
-Os baús dos desafios ficam no salão de hunts, ou use `!desafios` e `!desafios resgatar, 1`, `2` ou `3`. Cada personagem recebe cada conjunto uma vez; se não houver espaço ou capacidade, poderá tentar novamente. Participantes vivos da party na mesma área recebem o progresso.
+Os baús dos desafios ficam no salão de hunts, ou use `!desafios` e `!desafios resgatar, 1`, `2` até `8`. Cada personagem recebe cada conjunto uma vez; se não houver espaço ou capacidade, poderá tentar novamente. Participantes vivos da party na mesma área recebem o progresso.
 
 | Desafio | Onde e entrada | Meta | Recompensa |
 |---|---|---|---|
@@ -137,9 +137,19 @@ Os baús dos desafios ficam no salão de hunts, ou use `!desafios` e `!desafios 
 | Caçada Abissal | Groove Perdido; lv 600 e Evo II | 25 Caçadores Abissais | Armadura Abissal (arm 32) e Escudo Abissal (def 56) |
 | Julgamento Celestial | Domínio da Fumaça; lv 1000 e Evo IV | 30 Arautos Celestiais | Armadura Celestial (arm 40) e Escudo Celestial (def 65) |
 
-Os conjuntos são itens novos (ids 12661 a 12670 no servidor), com nomes, atributos e **desenho próprio** feito a partir das [artes conceituais](artes/conjuntos-conceito.png): Brasas, Abissal e Celestial vêm direto da arte; Astral e Vazio são variações de cor. Para vestir, o servidor exige o level do desafio (600, 600, 1000, 1600 e 2600). O instalador registra os itens no `items.otb`, `items.xml` e `movements.xml`, e o jogo do navegador e os clientes de PC e Android recebem as figuras no `Tibia.dat`/`Tibia.spr` ao serem montados (ferramenta e figuras em `clientes/visual/itens-novos/`). Quem usa o cliente de PC ou Android antigo precisa baixá-lo de novo no site para ver o desenho.
+Os oito conjuntos usam os IDs 12661 a 12676. Brasas, Abissal e Celestial vêm das [artes conceituais](artes/conjuntos-conceito.png). Astral e Vazio são variações de cor. Os três conjuntos do Trono usam pixel art própria. Para vestir, o servidor exige o level do desafio. O instalador registra os itens no `items.otb`, `items.xml` e `movements.xml`, e o jogo do navegador e os clientes de PC e Android recebem as figuras no `Tibia.dat`/`Tibia.spr` ao serem montados (ferramenta e figuras em `clientes/visual/itens-novos/`). Quem usa o cliente de PC ou Android antigo precisa baixá-lo de novo no site para ver o desenho.
 
-Além dos desafios, os conjuntos podem ser comprados no NPC **Arsenal Ascensao** (diga `armaduras`), com o mesmo level e evolução do desafio: Brasas 2kk, Abissal 4kk, Celestial 30kk, Astral 120kk e Vazio 480kk. Comprar não marca o desafio como resgatado.
+Além dos desafios, os conjuntos podem ser comprados no NPC **Arsenal Ascensao** (diga `armaduras`), com o mesmo level e evolução do desafio: Brasas 2kk, Abissal 4kk, Celestial 30kk, Astral 120kk e Vazio 480kk. Para os conjuntos VI a VIII diga `cinzas` (700 milhões), `soberano` (1 bilhão) ou `infinito` (1,5 bilhão). Comprar não marca o desafio como resgatado.
+
+## Conjuntos do Trono Infernal
+
+| Conjunto | Level / evolução | Andar e meta | Arm / Def |
+|---|---|---|---|
+| VI · Cinzas | 3000 / VI | 6º, 12 Reis das Cinzas | 68 / 96 |
+| VII · Soberania | 3500 / VII | 7º, 16 Lordes do Abismo A7 | 80 / 110 |
+| VIII · Infinito | 4000 / VIII | 8º, 20 Imperadores Infernais A8 | 94 / 126 |
+
+Os baús ficam na parede norte do salão de hunts, atrás dos portais dos spots, em y=29985 e x=29992, 30000 e 30008. Consulte `!desafios` ou use `!desafios resgatar, 6`, `7` ou `8`. Cada prêmio contém armadura e escudo com o nome da classe. A evolução vale para comprar, progredir e resgatar. Os atributos são iguais entre classes.
 
 ## Hunts avançadas e baús
 

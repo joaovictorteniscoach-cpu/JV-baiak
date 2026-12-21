@@ -95,6 +95,15 @@ for i,q in ipairs(salas) do
  q.saida=pos(q.c,-10,0)
  q.bau=pos(q.c,10,0)
 end
+local function estrutura(q,i)
+ local function confere(posicao,id,aid)
+  local t=Tile(posicao)
+  local item=t and t:getItemById(id)
+  return item and item:getActionId()==aid
+ end
+ return q.ativa and confere(q.entrada,1387,48500+i)
+  and confere(q.saida,1387,48510+i) and confere(q.bau,5675,48520+i)
+end
 local inicio=GlobalEvent('JVClassicasInicio')
 inicio:type('startup')
 function inicio.onStartup()
@@ -104,6 +113,12 @@ function inicio.onStartup()
   if not q.ativa then print('[Classicas] Indisponivel: '..q.nome) end
  end
  JV_ASCENSAO.repor()
+ for i,q in ipairs(salas) do
+  local vivos=0
+  for _,s in ipairs(q.slots or {}) do if s.id and Monster(s.id) then vivos=vivos+1 end end
+  print(string.format('[Classicas] %s - portais e bau %s, monstros %d/%d',q.nome,
+   estrutura(q,i) and 'OK' or 'indisponiveis',vivos,q.meta))
+ end
  return true
 end
 inicio:register()
@@ -169,8 +184,8 @@ acao:register()
 local guia=TalkAction('!classicas')
 function guia.onSay(p)
  local linhas={'MISSOES CLASSICAS','Templo > Hunts Novas. Da chegada, ande 2 casas a direita e 8 ao norte. Portais da esquerda para a direita.','Apenas abates da sala contam. Grupo vivo na sala recebe junto. Bau a leste, retorno a oeste. Um premio por personagem em cada sala.'}
- for _,q in ipairs(salas) do
-  linhas[#linhas+1]=q.nome..' - Lv '..q.lv..' / Evo '..q.evo..' - '..q.premio..'\n'..(q.ativa and resumo(p,q) or 'Sala indisponivel.')
+ for i,q in ipairs(salas) do
+  linhas[#linhas+1]=q.nome..' - Lv '..q.lv..' / Evo '..q.evo..' - '..q.premio..'\n'..(estrutura(q,i) and resumo(p,q) or 'Sala indisponivel.')
  end
  p:showTextDialog(1950,table.concat(linhas,'\n\n'),false)
  return false

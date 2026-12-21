@@ -1,5 +1,5 @@
 -- Missoes de abate individuais; os premios sao entregues uma unica vez.
--- Armaduras e escudos tem desenho proprio (itens 12661-12670, ver clientes/visual/itens-novos);
+-- Armaduras e escudos tem desenho proprio (itens 12661-12676, ver clientes/visual/itens-novos);
 -- tambem podem ser comprados no NPC Arsenal Ascensao com o level e a evolucao exigidos.
 JV_DESAFIOS = JV_DESAFIOS or {}
 local D=JV_DESAFIOS
@@ -15,6 +15,12 @@ D.quests={
   armadura={id=12667,nome='Armadura Astral',valor=48},escudo={id=12668,nome='Escudo Astral',valor=74},preco=120000000},
  {nome='Prova do Vazio',hunt='Abismo Eterno',monstro='Tirano do Vazio',meta=40,level=2600,evo=4,progresso=84014,resgatado=84114, porClasse=true,
   armadura={id=12669,nome='Armadura do Vazio',valor=58},escudo={id=12670,nome='Escudo do Vazio',valor=85},preco=480000000},
+ {nome='Trono 6',hunt='Trono Infernal - andar 6',monstro='Rei das Cinzas',meta=12,level=3000,evo=6,progresso=84015,resgatado=84115,porClasse=true,tier=6,
+  armadura={id=12671,nome='Armadura das Cinzas',valor=68},escudo={id=12672,nome='Escudo das Cinzas',valor=96},preco=700000000},
+ {nome='Trono 7',hunt='Trono Infernal - andar 7',monstro='Lorde do Abismo A7',meta=16,level=3500,evo=7,progresso=84016,resgatado=84116,porClasse=true,tier=7,
+  armadura={id=12673,nome='Armadura da Soberania',valor=80},escudo={id=12674,nome='Escudo da Soberania',valor=110},preco=1000000000},
+ {nome='Trono 8',hunt='Trono Infernal - andar 8',monstro='Imperador Infernal A8',meta=20,level=4000,evo=8,progresso=84017,resgatado=84117,porClasse=true,tier=8,
+  armadura={id=12675,nome='Armadura do Infinito',valor=94},escudo={id=12676,nome='Escudo do Infinito',valor=126},preco=1500000000},
 }
 local function avisar(p,m) p:sendTextMessage(MSG,'[Desafios] '..m) end
 function D.abate(p,nome)
@@ -28,14 +34,14 @@ function D.abate(p,nome)
   end
  end
 end
-local function criar(container,definicao,campo)
+local function criar(container,definicao,campo,tier)
  local item=container:addItem(definicao.id,1)
  if not item then return nil end
  item:setAttribute(ITEM_ATTRIBUTE_NAME,definicao.nome)
  item:setAttribute(campo,definicao.valor)
  item:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION,'Recompensa de desafio. '..(campo==ITEM_ATTRIBUTE_ARMOR and 'Armadura ' or 'Defesa ')..definicao.valor..'.')
  item:setCustomAttribute('jvLootRaro',1)
- item:setCustomAttribute('jvAscensaoTier',4)
+ item:setCustomAttribute('jvAscensaoTier',tier or 4)
  return item
 end
 -- Prepara o conjunto inteiro em bolsa virtual e entrega; devolve false e o motivo se falhar.
@@ -51,13 +57,13 @@ function D.entregar(p,q)
   armadura={id=q.armadura.id,nome=q.armadura.nome..' - '..nome,valor=q.armadura.valor}
   escudo={id=q.escudo.id,nome=q.escudo.nome..' - '..nome,valor=q.escudo.valor}
  end
- if not criar(bolsa,armadura,ITEM_ATTRIBUTE_ARMOR) or not criar(bolsa,escudo,ITEM_ATTRIBUTE_DEFENSE) then
+ if not criar(bolsa,armadura,ITEM_ATTRIBUTE_ARMOR,q.tier) or not criar(bolsa,escudo,ITEM_ATTRIBUTE_DEFENSE,q.tier) then
   bolsa:remove();return false,'Nao foi possivel preparar o conjunto.'
  end
  if p:addItemEx(bolsa,false)~=RETURNVALUE_NOERROR then
   bolsa:remove();return false,'Libere espaco e capacidade para receber o conjunto.'
  end
- return true
+ return true,bolsa
 end
 -- Compra no NPC Arsenal Ascensao: exige level e evolucao do desafio; cobra so depois de entregar.
 function D.comprar(p,indice)
@@ -68,10 +74,13 @@ function D.comprar(p,indice)
  end
  local dinheiro,banco=p:getMoney(),p:getBankBalance()
  if dinheiro+banco<q.preco then return false,'Precisa de '..q.preco..' gold na mochila e no banco.' end
- local ok,erro=D.entregar(p,q)
- if not ok then return false,erro end
+ local ok,entrega=D.entregar(p,q)
+ if not ok then return false,entrega end
  local daMochila=math.min(dinheiro,q.preco)
- if daMochila>0 then p:removeMoney(daMochila) end
+ if daMochila>0 and not p:removeMoney(daMochila) then
+  entrega:remove()
+  return false,'Pagamento recusado. Tente novamente.'
+ end
  if q.preco>daMochila then p:setBankBalance(banco-(q.preco-daMochila)) end
  return true,'Conjunto '..q.armadura.nome..' e '..q.escudo.nome..' entregue na mochila.'
 end
@@ -107,8 +116,8 @@ comando:separator(' ');comando:register()
 -- Baus fixos no salao das hunts (item imovel 5675); comando segue disponivel.
 local HUB=dofile('data/lib/jv_progressao.lua').hub
 local AID=48300
-local offsets={-6,0,6,-12,12}
-local function localBau(i) return Position(HUB.x+offsets[i],HUB.y+14,HUB.z) end
+local offsets={-6,0,6,-12,12,-8,0,8}
+local function localBau(i) return Position(HUB.x+offsets[i],HUB.y+(i<=5 and 14 or -15),HUB.z) end
 local acao=Action()
 function acao.onUse(p,item,fromPosition)
  local i=item:getActionId()-AID
@@ -118,7 +127,7 @@ function acao.onUse(p,item,fromPosition)
  D.resgatar(p,i)
  return true
 end
-acao:aid(48301,48302,48303,48304,48305);acao:register()
+acao:aid(48301,48302,48303,48304,48305,48306,48307,48308);acao:register()
 local inicio=GlobalEvent('JVDesafiosBaus')
 inicio:type('startup')
 function inicio.onStartup()

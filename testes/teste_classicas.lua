@@ -70,3 +70,33 @@ for i,meta in ipairs({3,6,3}) do
 end
 T.comandos['!classicas'].onSay(p);assert(p.dialogo:find('Pits of Inferno'))
 print('OK: tres salas, portais, requisitos, grupo, selos, mochila cheia e resgate unico')
+-- Conferir a rota real do guia, a saida bloqueada e a volta sem perder progresso.
+local guia=T.player(1);guia.nivel=4200;guia.dados[T.P.storage]=8
+for y=30003,29995,-1 do
+ local t=assert(Tile(Position(30002,y,7)))
+ assert(t:getGround() and not t:getItemById(1387) and not t:getItemById(1050))
+end
+local entrada=Position(29994,29995,7)
+local tp=Tile(entrada):getItemById(1387)
+local livre=H.livre;H.livre=function()return nil end
+local origem=Position(29994,29996,7)
+passo.onStepIn(guia,tp,entrada,origem);assert(guia.localidade==origem)
+H.livre=livre
+passo.onStepIn(guia,tp,entrada,origem)
+local primeiro=H.slots[#H.slots-11]
+local m=Monster(primeiro.id)
+local morte=T.eventos.JVClassicasMorte
+morte.onDeath(m,nil,guia,guia);assert(guia.dados[84200]==1)
+local saida=Position(46090,30000,7)
+passo.onStepIn(guia,Tile(saida):getItemById(1387),saida,guia.localidade)
+morte.onDeath(m,nil,guia,guia);assert(guia.dados[84200]==1)
+passo.onStepIn(guia,tp,entrada,origem);assert(guia.msg:find('1/3',1,true))
+print('OK: rota, destino ocupado, abate fora da sala e retorno com progresso')
+
+local portal=Tile(entrada):getItemById(1387)
+portal:setActionId(0)
+T.comandos['!classicas'].onSay(guia)
+assert(guia.dialogo:find('Sala indisponivel.',1,true),'guia aceitou portal com acao ausente')
+portal:setActionId(48501)
+T.comandos['!classicas'].onSay(guia)
+assert(not guia.dialogo:find('Sala indisponivel.',1,true))

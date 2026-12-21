@@ -25,15 +25,61 @@ AQUI = Path(__file__).resolve().parent
 TAM = 32
 
 
+# Pixel art dos conjuntos do Trono. Cada linha representa a metade esquerda.
+def sprite_trono(chave):
+    tipo, tema = chave.split('_', 1)
+    cores, emblema = {
+        'cinzas': ('180f1b 422738 844039 cf6032 ffad42 fff0ac', ('   4','  45',' 454',' 554','4555',' 455','  44')),
+        'soberano': ('110e27 30215c 543dae 9570eb edb845 fff5bb', ('4  4','54 5','4545',' 455',' 444',' 555','    ')),
+        'infinito': ('09182a 123754 116b84 31c8c6 9bffde ffffff', ('    ',' 44 ','4554','51 5','4554',' 44 ','    ')),
+    }[tema]
+    paleta = {str(i): bytes.fromhex(c+'ff') for i,c in enumerate(cores.split())}
+    paleta[' '] = bytes(4)
+    if tipo == 'armadura':
+        linhas = [
+            '        ', '   00   ', ' 0054000', '05423454',
+            '05322100', '04211234', '00132123', ' 0122111',
+            '  034432', '  012334', '  042112', '  014432',
+            '  054111', ' 0422344', '  001100', '        ']
+        linhas[1:3] = {'cinzas':[' 0  0   ',' 4005000'], 'soberano':['   00   ',' 0054000'],
+                        'infinito':['  00    ',' 0530000']}[tema]
+        linhas[3]='05423411'
+    else:
+        linhas = [
+            '       0','    0005',' 0005544','05443211',
+            '04121123','04211232','04112321',' 0412321',
+            ' 0421232','  041123','  042112','   04121',
+            '    0412','     054','      04','       0']
+        linhas[:4] = {'cinzas':['  0    0',' 040 005',' 0540544','05443211'],
+                      'soberano':['   0   0','  050 05',' 0544054','05443211'],
+                      'infinito':['      00','   00054',' 0544432','04232112']}[tema]
+    pixels = bytearray(32*32*4)
+    for y, linha in enumerate(linhas):
+        for x, cor in enumerate(linha):
+            for u in (2*x, 2*x+1):
+                for v in (2*y, 2*y+1):
+                    for col in (u,31-u):
+                        k = (v*32+col)*4
+                        pixels[k:k+4] = paleta[cor]
+    for y, linha in enumerate(emblema):
+        for x, cor in enumerate(linha):
+            if cor != ' ':
+                for col in (12+x,19-x):
+                    k = ((y+10)*32+col)*4
+                    pixels[k:k+4] = paleta[cor]
+    return bytes(pixels)
+
+
 def carregar(pasta=AQUI):
     pasta = Path(pasta)
     cfg = json.loads((pasta / 'itens.json').read_text(encoding='utf-8'))
     bruto = (pasta / 'sprites.rgba').read_bytes()
     por = TAM * TAM * 4
-    if len(bruto) != por * len(cfg['itens']):
+    originais = [it for it in cfg['itens'] if it['servidor'] <= 12670]
+    if len(bruto) != por * len(originais):
         raise ValueError('sprites.rgba nao corresponde a itens.json')
     for i, item in enumerate(cfg['itens']):
-        item['rgba'] = bruto[i * por:(i + 1) * por]
+        item['rgba'] = bruto[i * por:(i + 1) * por] if i < len(originais) else sprite_trono(item['chave'])
     return cfg
 
 

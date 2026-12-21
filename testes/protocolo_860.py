@@ -401,12 +401,15 @@ def testar(host, conta, senha, gm=False, clonar=True):
         jg.receber(1)
         txt = conversa("!evolucao", npc=False)
         etapa("!evolucao mostra o nivel e o brilho da arma", b"[Evolucao]" in txt and b"ataque contra monstros e defesa 2x" in txt and b"brilho verde" in txt)
+        txt = conversa("!classicas", npc=False)
+        etapa("guia confirma portais e baus das tres salas", all(nome in txt for nome in
+              (b"Demon Helmet", b"Annihilator", b"Pits of Inferno")) and b"Sala indisponivel" not in txt)
         # Armaduras novas: o NPC do Arsenal lista e vende (level 200 nao alcanca o level 600 exigido)
         jg.falar("/goto Arsenal Ascensao")
         jg.receber(3)
         conversa("hi", npc=False)
         txt = conversa("armaduras")
-        etapa("Arsenal Ascensao lista as armaduras novas", b"{brasas}" in txt and b"{vazio}" in txt,
+        etapa("Arsenal Ascensao lista as armaduras novas", all(chave in txt for chave in (b"{brasas}", b"{vazio}", b"{cinzas}", b"{soberano}", b"{infinito}")),
               resposta=txt[txt.find(b"Conjuntos"):txt.find(b"Conjuntos") + 90].decode("latin-1", "replace") if b"Conjuntos" in txt else None)
         txt = conversa("brasas")
         etapa("Arsenal Ascensao mostra o conjunto das Brasas", b"Armadura das Brasas (armadura 26)" in txt)
