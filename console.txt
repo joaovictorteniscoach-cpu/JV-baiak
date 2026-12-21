@@ -1,0 +1,161 @@
+[error] Failed to load resource: the server responded with a status of 404 (File not found)
+[worker] http://127.0.0.1:8080/otclient.js
+[worker] http://127.0.0.1:8080/otclient.js
+[worker] http://127.0.0.1:8080/otclient.js
+[worker] http://127.0.0.1:8080/otclient.js
+[log] status: Downloading data...
+[log] status: Downloading data... (229376/90614002)
+[log] status: Downloading data... (294912/90614002)
+[log] status: Downloading data... (655307/90614002)
+[log] status: Downloading data... (786379/90614002)
+[log] status: Downloading data... (1048523/90614002)
+[log] status: Downloading data... (1605579/90614002)
+[log] status: Downloading data... (1671115/90614002)
+[log] status: Downloading data... (2097152/90614002)
+[log] status: Downloading data... (2331648/90614002)
+[log] status: Downloading data... (4194304/90614002)
+[log] status: Downloading data... (4428800/90614002)
+[log] status: Downloading data... (4651360/90614002)
+[log] status: Downloading data... (4847756/90614002)
+[log] status: Downloading data... (5306296/90614002)
+[log] status: Downloading data... (5699088/90614002)
+[log] status: Downloading data... (5895484/90614002)
+[log] status: Downloading data... (6181180/90614002)
+[log] status: Downloading data... (6291456/90614002)
+[log] status: Downloading data... (8278332/90614002)
+[log] status: Downloading data... (8388608/90614002)
+[log] status: Downloading data... (8454144/90614002)
+[log] status: Downloading data... (10485760/90614002)
+[log] status: Downloading data... (12582912/90614002)
+[log] status: Downloading data... (12779520/90614002)
+[log] status: Downloading data... (13635296/90614002)
+[log] status: Downloading data... (14680064/90614002)
+[log] status: Downloading data... (14876672/90614002)
+[log] status: Downloading data... (16777216/90614002)
+[log] status: Downloading data... (18874368/90614002)
+[log] status: Downloading data... (20971520/90614002)
+[log] status: Downloading data... (23068672/90614002)
+[log] status: Downloading data... (25165824/90614002)
+[log] status: Downloading data... (27066368/90614002)
+[log] status: Downloading data... (27262976/90614002)
+[log] status: Downloading data... (29360128/90614002)
+[log] status: Downloading data... (29425664/90614002)
+[log] status: Downloading data... (29491200/90614002)
+[log] status: Downloading data... (29556736/90614002)
+[log] status: Downloading data... (29622272/90614002)
+[log] status: Downloading data... (29687808/90614002)
+[log] status: Downloading data... (29753344/90614002)
+[log] status: Downloading data... (29818880/90614002)
+[log] status: Downloading data... (29884416/90614002)
+[log] status: Downloading data... (30408704/90614002)
+[log] status: Downloading data... (31457280/90614002)
+[log] status: Downloading data... (32505856/90614002)
+[log] status: Downloading data... (33554432/90614002)
+[log] status: Downloading data... (34930688/90614002)
+[log] status: Downloading data... (35651584/90614002)
+[log] status: Downloading data... (37027840/90614002)
+[log] status: Downloading data... (37748736/90614002)
+[log] status: Downloading data... (39845888/90614002)
+[log] status: Downloading data... (41943040/90614002)
+[log] status: Downloading data... (44040192/90614002)
+[log] status: Downloading data... (46137344/90614002)
+[log] status: Downloading data... (47906816/90614002)
+[log] status: Downloading data... (48234496/90614002)
+[log] status: Downloading data... (50331648/90614002)
+[log] status: Downloading data... (52428800/90614002)
+[log] status: Downloading data... (54525952/90614002)
+[log] status: Downloading data... (56623104/90614002)
+[log] status: Downloading data... (57016320/90614002)
+[log] status: Downloading data... (57147392/90614002)
+[log] status: Downloading data... (57737216/90614002)
+[log] status: Downloading data... (58458112/90614002)
+[log] status: Downloading data... (58720256/90614002)
+[log] status: Downloading data... (59047936/90614002)
+[log] status: Downloading data... (60817408/90614002)
+[log] status: Downloading data... (62914560/90614002)
+[log] status: Downloading data... (62980096/90614002)
+[log] status: Downloading data... (65011712/90614002)
+[log] status: Downloading data... (65077248/90614002)
+[log] status: Downloading data... (67108864/90614002)
+[log] status: Downloading data... (68419584/90614002)
+[log] status: Downloading data... (69206016/90614002)
+[log] status: Downloading data... (70516736/90614002)
+[log] status: Downloading data... (71303168/90614002)
+[log] status: Downloading data... (72810496/90614002)
+[log] status: Downloading data... (73400320/90614002)
+[log] status: Downloading data... (74711040/90614002)
+[log] status: Downloading data... (74907648/90614002)
+[log] status: Downloading data... (75497472/90614002)
+[log] status: Downloading data... (77594624/90614002)
+[log] status: Downloading data... (78839808/90614002)
+[log] status: Downloading data... (79691776/90614002)
+[log] status: Downloading data... (80936960/90614002)
+[log] status: Downloading data... (81788928/90614002)
+[log] status: Downloading data... (83886080/90614002)
+[log] status: Downloading data... (85983232/90614002)
+[log] status: Downloading data... (88080384/90614002)
+[log] status: Downloading data... (90177536/90614002)
+[log] status: Downloading data... (90614002/90614002)
+[log] status: Downloading...
+[log] status: Running...
+[log] status: 
+pronto para jogar em 1s
+[log] [2026-12-21 15:39:57.455] [[32minfo[m] Application started at Dec 21 2026 15:39:57
+[log] [2026-12-21 15:39:57.465] [[31m[1merror[m] Failed to parse public config 'config.ini': unable to open file '/config.ini': not found
+[worker] http://127.0.0.1:8080/otclient.js
+[log] [2026-12-21 15:39:57.540] [[32minfo[m] GPU WebKit WebGL
+[log] [2026-12-21 15:39:57.542] [[32minfo[m] OpenGL OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+[log] [2026-12-21 15:39:57.628] [[32minfo[m] Operating system: browser
+[log] [2026-12-21 15:39:57.631] [[32minfo[m] JV Baiak 4.x rev 0.000 (desenv) built on Oct 31 2026 for arch WASM32
+[log] [2026-12-21 15:40:02.092] [[32minfo[m] Startup done :]
+[log] [2026-12-21 15:40:02.097] [[32minfo[m] JV_LAYOUT livre
+[log] [2026-12-21 15:40:02.516] [[32minfo[m] JV_LOGIN_LAYOUT root=844,390 win=242,43,360,304 account=327,79,259,44 password=327,130,259,44 login=258,279,328,44
+[log] [2026-12-21 15:40:23.128] [[32minfo[m] JV_LOGIN_LAYOUT root=390,844 win=15,270,360,304 account=100,306,259,44 password=100,357,259,44 login=31,506,328,44
+conta de teste: robokq92hmsk / personagem Robo Raviko / criada=True
+[log] [2026-12-21 15:40:27.328] [[32minfo[m] JV_LOGIN_LAYOUT root=844,390 win=242,43,360,304 account=327,79,259,44 password=327,130,259,44 login=258,279,328,44
+botao 'Toque para digitar' apareceu: True
+campo do teclado com foco: teclado
+[log] [2026-12-21 15:40:53.620] [[32minfo[m] JV_WEB_GAME_READY
+[log] [2026-12-21 15:40:53.673] [[32minfo[m] JV_TEXTO latin1 Você ganhou todas as blesses por estar abaixo do level 100.
+[log] [2026-12-21 15:40:54.131] [[32minfo[m] JV_CONSOLE root=602,278 abas=17,184,221,28 conteudo=2,211,422,43 n=1 emPe=false
+[log] [2026-12-21 15:40:54.932] [[32minfo[m] JV_CONSOLE root=602,278 abas=17,186,397,28 conteudo=2,213,598,41 n=3 emPe=false
+[log] [2026-12-21 15:40:55.054] [[32minfo[m] JV_VIVO
+[log] [2026-12-21 15:40:55.524] [[32minfo[m] JV_RAPIDO root=602,278 rect=164,30,128,34
+[log] [2026-12-21 15:40:56.568] [[32minfo[m] JV_BARRA 3 de 3 magias
+[log] [2026-12-21 15:40:56.750] [[32minfo[m] JV_CURA 1,1,1
+[log] [2026-12-21 15:40:57.023] [[32minfo[m] JV_LOOT 1,1,1,1,1,0,0
+[log] [2026-12-21 15:40:57.231] [[32minfo[m] JV_BARRA_SALVA
+[log] [2026-12-21 15:40:57.523] [[32minfo[m] JV_CURA 1,1,1
+[log] [2026-12-21 15:40:58.748] [[32minfo[m] JV_CURA 1,1,1
+[log] [2026-12-21 15:40:59.761] [[32minfo[m] JV_BARRA 0 de 3 magias
+[log] [2026-12-21 15:41:15.692] [[32minfo[m] JV_JANELA root=602,278 rect=424,66,146,137
+[log] [2026-12-21 15:41:17.128] [[32minfo[m] JV_JANELA root=602,278 rect=398,84,146,146
+[log] [2026-12-21 15:41:18.644] [[32minfo[m] JV_JANELA root=602,278 rect=372,90,146,146
+[log] [2026-12-21 15:41:20.207] [[32minfo[m] JV_JANELA root=602,278 rect=346,62,146,174
+[log] [2026-12-21 15:41:21.793] [[32minfo[m] JV_JANELA root=602,278 rect=450,48,146,146
+[log] [2026-12-21 15:41:25.256] [[32minfo[m] JV_CURA 1,1,1
+[log] [2026-12-21 15:41:25.433] [[32minfo[m] JV_COMANDOS aberta root=602,278 aol=10,142,136,18 quadro=10,222,136,18
+botoes rapidos: {'root': (602, 278), 'rect': (164, 30, 128, 34)} comandos: ['JV_CURA 1,1,1', 'JV_COMANDOS aberta root=602,278 aol=10,142,136,18 quadro=10,222,136,18']
+[log] [2026-12-21 15:41:26.150] [[32minfo[m] JV_TEXTO latin1 Você comprou um Amulet of Loss.
+acentos: ['latin1 Você comprou um Amulet of Loss.']
+[log] [2026-12-21 15:41:27.328] [[32minfo[m] JV_QUADRO aberta root=602,278 janela=0,0,221,274 tudo=146,224,70,19 iguais=176,52,40,27 fechar=152,14,64,19
+quadro de vendas: JV_QUADRO aberta root=602,278 janela=0,0,221,274 tudo=146,224,70,19 iguais=176,52,40,27 fechar=152,14,64,19
+chat deitado: {'root': (602, 278), 'abas': (17, 186, 397, 28), 'conteudo': (2, 213, 598, 41), 'n': 3}
+[log] [2026-12-21 15:41:31.948] [[32minfo[m] JV_CONSOLE root=278,602 abas=17,467,73,28 conteudo=2,494,274,42 n=0 emPe=true
+[log] [2026-12-21 15:41:32.943] [[32minfo[m] JV_CONSOLE root=278,602 abas=17,467,169,28 conteudo=2,494,274,42 n=1 emPe=true
+chat em pe: {'root': (278, 602), 'abas': (17, 467, 169, 28), 'conteudo': (2, 494, 274, 42), 'n': 1}
+[log] [2026-12-21 15:41:36.944] [[32minfo[m] JV_CONSOLE root=602,278 abas=17,186,493,28 conteudo=2,213,598,41 n=3 emPe=false
+[log] [2026-12-21 15:41:37.944] [[32minfo[m] JV_CONSOLE root=602,278 abas=17,186,397,28 conteudo=2,213,598,41 n=3 emPe=false
+[log] [2026-12-21 15:41:40.094] [[32minfo[m] JV_SOLTA container0 rect=420,48,141,94
+mochila: ['[2026-12-21 15:41:40.094] [\x1b[32minfo\x1b[m] JV_SOLTA container0 rect=420,48,141,94']
+[log] [2026-12-21 15:41:41.449] [[32minfo[m] JV_JANELA_TAMANHO 115,77 escala=0.65
+[log] [2026-12-21 15:41:41.451] [[32minfo[m] JV_ITEM container0 10,10 orig=15,15
+itens da mochila: [('container0', 10, 15)]
+[log] [2026-12-21 15:41:45.454] [[32minfo[m] JV_LOOT 1,1,1,1,1,0,0
+servidor novo (barra de magias / autoloot): ['JV_BARRA 3 de 3 magias', 'JV_LOOT 1,1,1,1,1,0,0', 'JV_BARRA 0 de 3 magias', 'JV_LOOT 1,1,1,1,1,0,0']
+[log] [2026-12-21 15:41:50.049] [[32minfo[m] JV_JANELA root=602,278 rect=450,48,146,146
+[log] [2026-12-21 15:41:51.302] [[32minfo[m] JV_JANELA_TAMANHO 110,111 escala=0.61
+[log] [2026-12-21 15:41:51.303] [[32minfo[m] JV_ITEM jvJanela_maininventorypanel 21,21 orig=34,34
+janela antes=146x146 depois=[(110, 111, 0.61)]
+[log] [2026-12-21 15:41:53.208] [[32minfo[m] JV_JANELA_FECHADA maininventorypanel
+teste rapido (janelas) terminou
