@@ -111,6 +111,72 @@
    "level": 2600,
    "descricao": "Tecida com a escuridao do Abismo Eterno. Requer level 2600.",
    "defesa": 85
+  },
+  {
+   "chave": "armadura_cinzas",
+   "nome": "Armadura das Cinzas",
+   "servidor": 12671,
+   "cliente": 11714,
+   "tipo": "armadura",
+   "peso": 8000,
+   "level": 3000,
+   "descricao": "Trono Infernal, andar 6. Requer level 3000.",
+   "armadura": 68
+  },
+  {
+   "chave": "escudo_cinzas",
+   "nome": "Escudo das Cinzas",
+   "servidor": 12672,
+   "cliente": 11715,
+   "tipo": "escudo",
+   "peso": 6000,
+   "level": 3000,
+   "descricao": "Trono Infernal, andar 6. Requer level 3000.",
+   "defesa": 96
+  },
+  {
+   "chave": "armadura_soberano",
+   "nome": "Armadura da Soberania",
+   "servidor": 12673,
+   "cliente": 11716,
+   "tipo": "armadura",
+   "peso": 8000,
+   "level": 3500,
+   "descricao": "Trono Infernal, andar 7. Requer level 3500.",
+   "armadura": 80
+  },
+  {
+   "chave": "escudo_soberano",
+   "nome": "Escudo da Soberania",
+   "servidor": 12674,
+   "cliente": 11717,
+   "tipo": "escudo",
+   "peso": 6000,
+   "level": 3500,
+   "descricao": "Trono Infernal, andar 7. Requer level 3500.",
+   "defesa": 110
+  },
+  {
+   "chave": "armadura_infinito",
+   "nome": "Armadura do Infinito",
+   "servidor": 12675,
+   "cliente": 11718,
+   "tipo": "armadura",
+   "peso": 8000,
+   "level": 4000,
+   "descricao": "Trono Infernal, andar 8. Requer level 4000.",
+   "armadura": 94
+  },
+  {
+   "chave": "escudo_infinito",
+   "nome": "Escudo do Infinito",
+   "servidor": 12676,
+   "cliente": 11719,
+   "tipo": "escudo",
+   "peso": 6000,
+   "level": 4000,
+   "descricao": "Trono Infernal, andar 8. Requer level 4000.",
+   "defesa": 126
   }
  ]
 }

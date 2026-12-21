@@ -121,9 +121,10 @@ class ItensNovos(unittest.TestCase):
     def test_dados_do_kit(self):
         cfg = mod.carregar()
         itens = cfg['itens']
-        self.assertEqual(len(itens), 10)
-        self.assertEqual([i['cliente'] for i in itens], list(range(cfg['base_dat_itens'] + 1, cfg['base_dat_itens'] + 11)))
-        self.assertEqual([i['servidor'] for i in itens], list(range(12661, 12671)))
+        self.assertEqual(len(itens), 16)
+        self.assertEqual([i['cliente'] for i in itens], list(range(cfg['base_dat_itens'] + 1, cfg['base_dat_itens'] + 17)))
+        self.assertEqual([i['servidor'] for i in itens], list(range(12661, 12677)))
+        self.assertEqual(len({i['rgba'] for i in itens}), 16)
         desafios = (ROOT / 'servidor-imagem/extras/data/scripts/custom/jv_desafios.lua').read_text()
         for i in itens:
             self.assertIn('id=%d,nome=\'%s\'' % (i['servidor'], i['nome']), desafios)

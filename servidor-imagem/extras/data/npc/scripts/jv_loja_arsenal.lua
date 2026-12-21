@@ -11,7 +11,7 @@ local function obter(chave)
  for _,f in ipairs(C.familias) do if f.chave==chave then return f end end
 end
 -- Conjuntos de armadura e escudo (os mesmos dos desafios), com desenho proprio.
-local CONJUNTOS={brasas=1,abissal=2,celestial=3,astral=4,vazio=5}
+local CONJUNTOS={brasas=1,abissal=2,celestial=3,astral=4,vazio=5,cinzas=6,soberano=7,infinito=8}
 local function ouro(v) local s=tostring(v):reverse():gsub('(%d%d%d)','%1.'):reverse();return (s:gsub('^%.','')) end
 local function falar(cid,tipo,msg)
  if not handler:isFocused(cid) then return false end
@@ -25,7 +25,7 @@ local function falar(cid,tipo,msg)
  elseif obter(texto) then
   escolha[cid]={familia=texto,ate=os.time()+60}
   handler:say('Escolha {patamar 1}, {patamar 2}, {patamar 3}, {patamar 4}, {patamar 5} ou {patamar 6}, {patamar 7} ou {patamar 8}. Consulte o preco ao escolher.',cid)
- elseif texto:match('^patamar%s+[1-8]$') and pedido then
+ elseif texto:match('^patamar%s+[1-8]$') and pedido and pedido.familia then
   local n=tonumber(texto:match('%d'));local f=obter(pedido.familia)
   pedido.n=n;pedido.ate=os.time()+60
   handler:say(f.nomes[n]..' custa '..C.precosLoja[n]..' gold. Para equipar: level '..C.levels[n]..', Evolucao '..C.evolucoes[n]..' e vocacao da arma. Confirmar? {sim} ou {nao}.',cid)
@@ -46,10 +46,10 @@ local function falar(cid,tipo,msg)
   if JV_DESAFIOS and JV_DESAFIOS.quests then
    for chave,i in pairs(CONJUNTOS) do
     local q=JV_DESAFIOS.quests[i]
-    if q then partes[i]='{'..chave..'} (lv '..q.level..', Evo '..q.evo..', '..ouro(q.preco)..' gold)' end
+    if q then partes[i]='{'..chave..'} Lv '..q.level end
    end
   end
-  handler:say('Conjuntos de armadura e escudo: '..table.concat(partes,', ')..'. Tambem saem de graca nos {desafios}.',cid)
+  handler:say('Conjuntos de armadura e escudo: '..table.concat(partes,', ')..'. Escolha para ver preco e evolucao ou veja {desafios}.',cid)
  elseif CONJUNTOS[texto] then
   local q=JV_DESAFIOS and JV_DESAFIOS.quests and JV_DESAFIOS.quests[CONJUNTOS[texto]]
   if not q then handler:say('A loja esta indisponivel; tente mais tarde.',cid);return true end
